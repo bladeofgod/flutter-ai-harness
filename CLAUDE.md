@@ -187,8 +187,12 @@ Figma 规划和实现必须通过本地 MCP 读取当前节点，不依赖截图
   行数/字节数与 SHA-256；单命令最多 64 KiB/600 行，整份日志最多 512 KiB/4800 行，截断必须带
   显式 marker。完整输出先在临时目录脱敏，只由 CI 以固定 14 天的受限 Artifact 保留；本地没有 CI run
   时只提交摘要，不伪造 Artifact URL、run ID 或上传结果。既有历史证据保持兼容，不删除或改写。
-  用于任务归档的 Security Review 必须用实现文件清单与摘要绑定当前实现；直接审查代码片段等无文件
-  输入时可以不绑定文件，但该结论不能替代任务门禁报告。
+  用于任务归档的 Security Review 必须在所属任务归档前用实现文件清单与摘要绑定该任务的最终实现；
+  归档后的 Review、Security Review 和 Evidence 作为不可变历史快照保留。常规 Harness 检查继续验证
+  归档报告状态、任务依赖、Evidence 结构、`implementationFiles` 安全路径与 `implementationDigest`
+  格式，但不把历史摘要与后来工作树内容重新比较。后续任务修改同一文件或修复历史问题时，必须创建
+  新的活动任务、diff、Review、Evidence 和实现摘要，不得回写历史报告。直接审查代码片段等无文件输入
+  时可以不绑定文件，但该结论不能替代任务门禁报告。
 - `docs/app-operator/specs/` 保存人工独立安排的 UI 行为 Spec 及同名静态 Audit；它们不随任务卡移动或归档。
 - `docs/app-operator/runs/` 保存人工执行 Spec 后按平台生成的结构化运行报告；失败截图和日志保存在同级 `evidence/` 并纳入脱敏门禁。
 - `app/docs/` 保存随 Demo 形成的应用架构和决策文档。

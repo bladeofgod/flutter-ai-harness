@@ -1037,8 +1037,14 @@ class _HarnessChecker {
     bool requireImplementationBinding = false,
   }) {
     final review = _file(reviewPath);
-    if (!review.existsSync()) {
+    final reviewType = FileSystemEntity.typeSync(
+      review.path,
+      followLinks: false,
+    );
+    if (reviewType == FileSystemEntityType.notFound) {
       errors.add('${_relative(task)} 归档前缺少 $label：$reviewPath');
+    } else if (!_isRegularRepositoryFile(reviewPath)) {
+      errors.add('$reviewPath 必须是仓库内普通非符号链接文件');
     } else {
       final metadata = _frontmatter(review);
       if (metadata != null) {
@@ -1067,12 +1073,20 @@ class _HarnessChecker {
     }
 
     final files = rawFiles.cast<String>();
-    if (files.toSet().length != files.length) {
+    if (files.map(canonicalImplementationPathKey).toSet().length !=
+        files.length) {
       errors.add('$reviewPath 的 implementationFiles 不得重复');
       return;
     }
-    if (files.any((path) => path.startsWith('docs/reviews/'))) {
+    if (files.any((path) {
+      final key = canonicalImplementationPathKey(path);
+      return key == 'docs/reviews' || key.startsWith('docs/reviews/');
+    })) {
       errors.add('$reviewPath 的 implementationFiles 不得包含 Review 报告自身');
+      return;
+    }
+    if (files.any((path) => !isCanonicalImplementationPath(path))) {
+      errors.add('$reviewPath 的 implementationFiles 必须使用规范的仓库相对正斜杠路径');
       return;
     }
 
@@ -1080,18 +1094,36 @@ class _HarnessChecker {
     if (declaredDigest is! String ||
         !RegExp(r'^[0-9a-f]{64}$').hasMatch(declaredDigest)) {
       errors.add('$reviewPath 必须声明小写 SHA-256 implementationDigest');
-      return;
+    }
+  }
+
+  bool _isRegularRepositoryFile(String relativePath) {
+    if (!isCanonicalRepositoryRelativePath(relativePath) ||
+        FileSystemEntity.typeSync(root.path, followLinks: false) !=
+            FileSystemEntityType.directory) {
+      return false;
+    }
+
+    var currentPath = root.path;
+    final segments = relativePath.split('/');
+    for (var index = 0; index < segments.length; index += 1) {
+      final isFile = index == segments.length - 1;
+      currentPath = '$currentPath${Platform.pathSeparator}${segments[index]}';
+      final expected = isFile
+          ? FileSystemEntityType.file
+          : FileSystemEntityType.directory;
+      if (FileSystemEntity.typeSync(currentPath, followLinks: false) !=
+          expected) {
+        return false;
+      }
     }
 
     try {
-      final calculatedDigest = calculateImplementationDigest(root, files);
-      if (calculatedDigest != declaredDigest) {
-        errors.add('$reviewPath 的 implementationDigest 与当前实现不一致');
-      }
-    } on FileSystemException catch (error) {
-      errors.add('$reviewPath 无法计算实现摘要：${error.message}');
-    } on FormatException catch (error) {
-      errors.add('$reviewPath 无法计算实现摘要：${error.message}');
+      final rootPath = root.resolveSymbolicLinksSync();
+      final filePath = File(currentPath).resolveSymbolicLinksSync();
+      return filePath.startsWith('$rootPath${Platform.pathSeparator}');
+    } on FileSystemException {
+      return false;
     }
   }
 

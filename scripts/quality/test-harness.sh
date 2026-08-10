@@ -4408,6 +4408,9 @@ write_task_with_security_review_value required
 run_check >/dev/null
 write_valid_task
 
+security_review="$FIXTURE_ROOT/docs/reviews/security-complete-task.md"
+security_review_valid="$FIXTURE_PARENT/security-complete-task.valid"
+
 sed -i.bak '/blockedBy:/a\
 securityReview: required' \
   "$FIXTURE_ROOT/docs/tasks/done/complete-task.md"
@@ -4418,37 +4421,117 @@ if run_check >/dev/null 2>&1; then
 fi
 write_valid_security_review
 run_check >/dev/null
+cp "$security_review" "$security_review_valid"
 
 sed -i.bak \
   -e '/implementationFiles:/d' \
   -e '/app\/lib\/security_target.dart/d' \
   -e '/implementationDigest:/d' \
-  "$FIXTURE_ROOT/docs/reviews/security-complete-task.md"
-rm -f -- "$FIXTURE_ROOT/docs/reviews/security-complete-task.md.bak"
+  "$security_review"
+rm -f -- "$security_review.bak"
 if run_check >/dev/null 2>&1; then
   echo "错误：Harness Check 未拒绝缺少实现绑定的 Security Review。" >&2
   exit 1
 fi
-write_valid_security_review
+cp "$security_review_valid" "$security_review"
+
+sed -i.bak '/  - app\/lib\/security_target.dart/a\
+  - app/lib/security_target.dart' "$security_review"
+rm -f -- "$security_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝重复 implementationFiles。" >&2
+  exit 1
+fi
+cp "$security_review_valid" "$security_review"
+
+sed -i.bak '/  - app\/lib\/security_target.dart/a\
+  - APP/lib/security_target.dart' "$security_review"
+rm -f -- "$security_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝大小写别名 implementationFiles。" >&2
+  exit 1
+fi
+cp "$security_review_valid" "$security_review"
+
+for unsafe_path in \
+  '/tmp/security_target.dart' \
+  '../security_target.dart' \
+  'app/lib/./security_target.dart' \
+  'app/lib//security_target.dart' \
+  'app/lib/*.dart' \
+  'docs/%72eviews/security-complete-task.md' \
+  'Docs/Reviews/security-complete-task.md' \
+  'app/lib/security_target.dart:stream'; do
+  sed -i.bak "s#app/lib/security_target.dart#$unsafe_path#" "$security_review"
+  rm -f -- "$security_review.bak"
+  if run_check >/dev/null 2>&1; then
+    echo "错误：Harness Check 未拒绝不规范 implementationFiles 路径。" >&2
+    exit 1
+  fi
+  cp "$security_review_valid" "$security_review"
+done
+
+sed -i.bak 's#app/lib/security_target.dart#app\\lib\\security_target.dart#' \
+  "$security_review"
+rm -f -- "$security_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝反斜杠 implementationFiles 路径。" >&2
+  exit 1
+fi
+cp "$security_review_valid" "$security_review"
+
+sed -i.bak \
+  's#app/lib/security_target.dart#docs/reviews/security-complete-task.md#' \
+  "$security_review"
+rm -f -- "$security_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝引用 Review 的 implementationFiles。" >&2
+  exit 1
+fi
+cp "$security_review_valid" "$security_review"
+
+sed -i.bak \
+  's/^implementationDigest: .*/implementationDigest: invalid/' \
+  "$security_review"
+rm -f -- "$security_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝非法 implementationDigest。" >&2
+  exit 1
+fi
+cp "$security_review_valid" "$security_review"
+
+rm -f -- "$security_review"
+ln -s '../../../security-complete-task.valid' "$security_review"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝符号链接 Security Review。" >&2
+  exit 1
+fi
+rm -f -- "$security_review"
+cp "$security_review_valid" "$security_review"
 
 printf '%s\n' 'const changedAfterReview = true;' \
   >> "$FIXTURE_ROOT/app/lib/security_target.dart"
-if run_check >/dev/null 2>&1; then
-  echo "错误：Harness Check 未拒绝实现摘要过期的 Security Review。" >&2
+if ! run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 不应使用当前实现重新认证归档 Security Review。" >&2
+  exit 1
+fi
+
+rm -f -- "$FIXTURE_ROOT/app/lib/security_target.dart"
+if ! run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 不应要求归档实现文件继续存在。" >&2
   exit 1
 fi
 write_security_target
-write_valid_security_review
+cp "$security_review_valid" "$security_review"
 run_check >/dev/null
 
-sed -i.bak 's/status: passed/status: failed/' \
-  "$FIXTURE_ROOT/docs/reviews/security-complete-task.md"
-rm -f -- "$FIXTURE_ROOT/docs/reviews/security-complete-task.md.bak"
+sed -i.bak 's/status: passed/status: failed/' "$security_review"
+rm -f -- "$security_review.bak"
 if run_check >/dev/null 2>&1; then
   echo "错误：Harness Check 未拒绝未通过的归档 Security Review。" >&2
   exit 1
 fi
-rm -f -- "$FIXTURE_ROOT/docs/reviews/security-complete-task.md"
+rm -f -- "$security_review"
 write_valid_done_task
 run_check >/dev/null
 
@@ -4478,7 +4561,7 @@ fi
 outside_agents="$FIXTURE_PARENT/outside-agents"
 mkdir -p "$outside_agents"
 mv "$FIXTURE_ROOT/.agents" "$FIXTURE_ROOT/.agents.valid"
-ln -s "$outside_agents" "$FIXTURE_ROOT/.agents"
+ln -s '../outside-agents' "$FIXTURE_ROOT/.agents"
 if sync_adapters >/dev/null 2>&1 || run_check >/dev/null 2>&1; then
   echo "错误：Codex 适配未拒绝受管目录符号链接。" >&2
   exit 1
@@ -4493,7 +4576,7 @@ mv "$FIXTURE_ROOT/.agents.valid" "$FIXTURE_ROOT/.agents"
 outside_codex_agents="$FIXTURE_PARENT/outside-codex-agents"
 mkdir -p "$outside_codex_agents"
 mv "$FIXTURE_ROOT/.codex/agents" "$FIXTURE_ROOT/.codex/agents.valid"
-ln -s "$outside_codex_agents" "$FIXTURE_ROOT/.codex/agents"
+ln -s '../../outside-codex-agents' "$FIXTURE_ROOT/.codex/agents"
 if sync_adapters >/dev/null 2>&1 || run_check >/dev/null 2>&1; then
   echo "错误：Codex 适配未拒绝 Agent 输出目录符号链接。" >&2
   exit 1
@@ -4508,7 +4591,7 @@ mv "$FIXTURE_ROOT/.codex/agents.valid" "$FIXTURE_ROOT/.codex/agents"
 outside_entry="$FIXTURE_PARENT/outside-AGENTS.md"
 printf '%s\n' 'outside entry' > "$outside_entry"
 mv "$FIXTURE_ROOT/AGENTS.md" "$FIXTURE_ROOT/AGENTS.md.valid"
-ln -s "$outside_entry" "$FIXTURE_ROOT/AGENTS.md"
+ln -s '../outside-AGENTS.md' "$FIXTURE_ROOT/AGENTS.md"
 if sync_adapters >/dev/null 2>&1 || run_check >/dev/null 2>&1; then
   echo "错误：Codex 适配未拒绝受管文件符号链接。" >&2
   exit 1
@@ -4946,7 +5029,7 @@ blockedBy: []
 ---
 # Outside task
 MARKDOWN
-ln -s "$FIXTURE_PARENT/outside-task.md" \
+ln -s '../../../outside-task.md' \
   "$FIXTURE_ROOT/docs/tasks/outside-task.md"
 if run_check >/dev/null 2>&1; then
   echo "错误：Harness Check 未拒绝指向仓库外的任务符号链接。" >&2
@@ -4969,7 +5052,7 @@ mv "$FIXTURE_ROOT/docs/tasks.valid" "$FIXTURE_ROOT/docs/tasks"
 mkdir -p "$FIXTURE_PARENT/outside-tasks"
 cp -R "$FIXTURE_ROOT/docs/tasks/." "$FIXTURE_PARENT/outside-tasks/"
 mv "$FIXTURE_ROOT/docs/tasks" "$FIXTURE_ROOT/docs/tasks.valid"
-ln -s "$FIXTURE_PARENT/outside-tasks" "$FIXTURE_ROOT/docs/tasks"
+ln -s '../../outside-tasks' "$FIXTURE_ROOT/docs/tasks"
 if run_check >/dev/null 2>&1; then
   echo "错误：Harness Check 未拒绝指向仓库外的 docs/tasks 根目录符号链接。" >&2
   exit 1

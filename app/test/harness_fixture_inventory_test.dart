@@ -20,11 +20,11 @@ void main() {
 
   group('Harness Fixture inventory', () {
     test('is complete, ordered, and uniquely classified', () {
-      expect(cases, hasLength(578));
-      expect(cases.where((entry) => entry.diagnostics.isEmpty), hasLength(37));
+      expect(cases, hasLength(593));
+      expect(cases.where((entry) => entry.diagnostics.isEmpty), hasLength(39));
       expect(
         cases.where((entry) => entry.diagnostics.isNotEmpty),
-        hasLength(541),
+        hasLength(554),
       );
       expect(cases.map((entry) => entry.id).toSet(), hasLength(cases.length));
       expect(

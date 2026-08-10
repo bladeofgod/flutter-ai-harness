@@ -28,16 +28,30 @@ Implementation remains blocked until the user approves:
 5. Build, test, CI, and release validation approach.
 6. The file and directory initialization plan.
 
+## Match Verification to the Work
+
+Classify each acceptance criterion under the [adoption protocol](./AGENT_BOOTSTRAP.md). The following examples are not exclusive rules and may be combined:
+
+| Work or constraint | Suitable verification |
+| --- | --- |
+| Code or database change | Applicable automated gates with tool-produced machine evidence |
+| Architecture or documentation | Independent read-only review |
+| UI experience | Automated checks plus human visual acceptance where needed |
+| Device or external-system behavior | A record from the real environment |
+| Unavailable environment or permission | An explicit unverified scope, never a fabricated pass |
+
+Reuse the target's selected toolchain, tests, builds, and CI. `requiredGates` is optional target-owned metadata, not a required Harness field, and adoption does not require custom evidence tooling.
+
 ## Build the Project and Harness Together
 
 After approval:
 
 1. Initialize the smallest real application or service that proves the selected stack.
 2. Create a target-owned project contract using confirmed facts, not reference Demo assumptions.
-3. Define target-specific task scopes, executors, workflows, and quality gates.
+3. Define target-specific task scopes, executors, workflows, and applicable verification methods.
 4. Add only Agent roles and skills needed by the initial consumers.
 5. Establish one authoritative Agent source and generate supported tool adapters.
 6. Wire formatting, analysis, tests, builds, and CI to the selected toolchain.
-7. Validate the setup with one small, real task and preserve its truthful evidence.
+7. Validate the setup with one small, real task using the agreed methods, preserving tool-produced evidence for any executed formal automated gates.
 
 Do not populate empty architecture layers, fabricate task history, or add integrations before a real consumer exists. The resulting repository should be able to explain why every initial dependency, role, and gate is present.

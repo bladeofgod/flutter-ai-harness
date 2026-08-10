@@ -749,9 +749,11 @@ unresolved decisions, then stop and wait for my approval.</code></pre>
                 >Copy prompt</button>
               </div>
               <pre id="adoption-implementation-prompt" class="prompt-code compact" tabindex="0"><code>Implement the approved adoption plan. Keep the target project's confirmed stack
-and contract authoritative, adopt only capabilities with real consumers, preserve
-existing work, and run the target-specific checks. Report every unverified platform
-or unavailable environment. Do not commit or push unless I explicitly ask.</code></pre>
+and contract authoritative, adopt only capabilities with real consumers, and preserve
+existing work. For each acceptance criterion, choose automated, review, human, external,
+or explicitly unverified validation; keep machine evidence only for applicable formal
+automated gates. Run applicable target-specific checks and accurately report every
+unverified platform or unavailable environment. Do not commit or push unless I explicitly ask.</code></pre>
               <div class="prompt-panel-footer">
                 <span>Approved scope only</span>
                 <span class="copy-status" aria-live="polite"></span>
@@ -798,8 +800,12 @@ or unavailable environment. Do not commit or push unless I explicitly ask.</code
               <li>Choose the authoritative Agent source</li>
               <li>Separate generated adapters from facts</li>
               <li>Keep only roles with real consumers</li>
-              <li>Convert critical rules into checks</li>
-              <li>Define evidence and archival paths</li>
+              <li>Convert applicable critical rules into checks</li>
+              <li>Match each criterion to automated, review, human, external, or unverified validation</li>
+              <li>Treat <code>requiredGates</code> as optional target-owned metadata</li>
+              <li>Reuse target tests, builds, and CI; never fabricate gates, evidence, or results, or add tools solely for evidence</li>
+              <li>Use completeness checks only for declared artifacts, not as a substitute for validation</li>
+              <li>Define result-retention and archival paths</li>
               <li>Preserve human control at external boundaries</li>
             </ul>
           </section>

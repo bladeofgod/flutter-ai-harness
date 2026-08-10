@@ -44,11 +44,27 @@ The analysis phase must produce an adoption plan containing:
 4. A mapping of Harness assets marked `adopt`, `adapt`, or `omit`.
 5. Proposed authoritative contract and generated tool adapters.
 6. Files to create or change, without copying Demo business code or history.
-7. Target-specific task scopes, executors, quality gates, and CI commands.
+7. Target-specific task scopes, executors, applicable quality gates, CI commands, and acceptance-verification classifications.
 8. Security and external-input boundaries.
 9. Verification commands and known environment gaps.
 
 After presenting the plan, stop and wait for explicit user approval.
+
+## Classify Verification by Acceptance Criterion
+
+For every acceptance criterion, the adoption plan must select one or more methods that match what is being verified:
+
+- a formal automated gate;
+- an independent read-only review;
+- human acceptance;
+- validation in a real device, service, or other external environment; or
+- an explicitly recorded unverified limitation when the required environment, permission, or fact is unavailable.
+
+A formal automated gate is a target-declared test, build, static check, or CI capability that is relevant to the criterion and executable in the current environment. Only applicable formal automated gates require tool-produced machine evidence. Do not present a review conclusion, human judgment, external-system result, or unverified statement as machine evidence that a gate passed.
+
+`requiredGates` is only an example of metadata a target repository may choose to use. It is not a Harness-required field, and every task does not need to declare it. Preserve the target repository's own task metadata, test, build, CI, and result-retention conventions.
+
+Never invent a gate, evidence, command output, CI run, or verification conclusion to satisfy the adoption process. Do not require a target repository to create custom tooling solely to produce evidence; reuse its existing tests, builds, static checks, and CI where they fit. A process-completeness check may confirm that declared artifacts are complete, consistent, and traceable, but it cannot replace command execution, independent review, human judgment, or external-environment validation. A static check proves only the static properties it declares; when the required runtime environment is unavailable, the corresponding runtime behavior or platform must remain unverified.
 
 ## Phase 2: Implement the Approved Plan
 
@@ -65,7 +81,7 @@ During implementation:
 4. Keep one authoritative Agent source and generate tool-specific adapters where the target supports generation.
 5. Do not copy the Demo, archived tasks, reviews, evidence, credentials, private dependencies, or fictional process history.
 6. Integrate with existing CI and repository conventions incrementally.
-7. Run target-specific checks and report unverified platforms or unavailable environments accurately.
+7. Run applicable target-specific checks, complete the other planned validation methods, and report unverified platforms or unavailable environments accurately.
 8. Do not commit or push unless the user explicitly asks.
 
 ## Completion Report

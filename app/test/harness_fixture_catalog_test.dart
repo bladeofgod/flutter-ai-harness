@@ -11,16 +11,16 @@ void main() {
 
   group('Harness parameterized Fixture catalog', () {
     test('preserves the complete legacy inventory', () {
-      expect(catalog.cases, hasLength(578));
+      expect(catalog.cases, hasLength(593));
       expect(
         catalog.cases.where((fixtureCase) => fixtureCase.diagnostics.isEmpty),
-        hasLength(37),
+        hasLength(39),
       );
       expect(
         catalog.cases.where(
           (fixtureCase) => fixtureCase.diagnostics.isNotEmpty,
         ),
-        hasLength(541),
+        hasLength(554),
       );
       expect(
         catalog.cases.map((fixtureCase) => fixtureCase.id).toSet(),

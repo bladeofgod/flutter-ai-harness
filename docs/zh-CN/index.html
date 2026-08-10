@@ -718,8 +718,10 @@ https://github.com/bladeofgod/flutter-ai-harness.git
                 >复制提示词</button>
               </div>
               <pre id="adoption-implementation-prompt" class="prompt-code compact" tabindex="0"><code>按照已批准的采用方案实施。保持目标工程已确认的技术栈和项目契约权威，
-只采用存在真实消费者的能力，保护已有改动，并执行目标技术栈检查。
-准确报告无法验证的平台和不可用环境。未经我明确要求，不提交、不推送。</code></pre>
+只采用存在真实消费者的能力并保护已有改动。为每项验收条件选择自动化、Review、
+人工、外部或明确未验证的方式；只为适用的正式自动化 Gate 保存机器 Evidence。
+执行适用的目标技术栈检查，准确报告无法验证的平台和不可用环境。
+未经我明确要求，不提交、不推送。</code></pre>
               <div class="prompt-panel-footer">
                 <span>只实施批准范围</span>
                 <span class="copy-status" aria-live="polite"></span>
@@ -766,8 +768,12 @@ https://github.com/bladeofgod/flutter-ai-harness.git
               <li>选择权威 Agent 事实源</li>
               <li>区分生成适配与工程事实</li>
               <li>只保留存在真实消费者的角色</li>
-              <li>把关键规则转换为可执行检查</li>
-              <li>定义证据和归档路径</li>
+              <li>把适用的关键规则转换为可执行检查</li>
+              <li>为每项条件选择自动化、Review、人工、外部或未验证方式</li>
+              <li>把 <code>requiredGates</code> 视为目标工程可选元数据</li>
+              <li>复用目标测试、构建和 CI，不虚构 Gate、Evidence 或结果，也不只为 Evidence 新建工具</li>
+              <li>流程完整性检查只核对已声明产物，不能替代真实验证</li>
+              <li>定义结果留存和归档路径</li>
               <li>在外部边界保留人工控制</li>
             </ul>
           </section>

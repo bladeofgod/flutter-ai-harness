@@ -1,0 +1,2495 @@
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-test
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 997d44f257dd628237f1eecd6bdebadcea5689937444fad14e968d564dd8cee1
+Original output bytes: 153895
+Original output lines: 1195
+Summary output bytes: 6038
+Summary output lines: 51
+Truncated: yes
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/quality/run-harness-tests.sh
+00:00 +0: loading test/harness_fixture_inventory_test.dart
+00:00 +0: test/harness_fixture_inventory_test.dart: Harness Fixture inventory is complete, ordered, and uniquely classified
+00:00 +1: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0001
+00:00 +2: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0002
+00:00 +3: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0003
+00:00 +4: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0004
+00:00 +5: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0005
+00:00 +6: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0006
+00:00 +7: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0007
+00:00 +8: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0008
+00:00 +9: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0009
+00:00 +10: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0010
+00:00 +11: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0011
+00:00 +12: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0012
+00:00 +13: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0013
+00:00 +14: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0014
+00:00 +15: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0015
+00:00 +16: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0016
+00:00 +17: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0017
+01:03 +1163: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0560 scripts/quality/test-harness.sh:5043#1
+01:03 +1164: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0561 scripts/quality/test-harness.sh:5050#1
+01:03 +1165: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0562 scripts/quality/test-harness.sh:5054#1
+01:03 +1166: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0563 scripts/quality/test-harness.sh:5063#1
+01:03 +1167: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0564 scripts/quality/test-harness.sh:5085#1
+...[summary byte limit reached; use the redacted CI artifact for full output]...
+01:03 +1168: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0565 scripts/quality/test-harness.sh:5109#1
+01:03 +1169: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0566 scripts/quality/test-harness.sh:5119#1
+01:04 +1170: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0567 scripts/quality/test-harness.sh:5133#1
+01:04 +1171: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0568 scripts/quality/test-harness.sh:5144#1
+01:04 +1172: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0569 scripts/quality/test-harness.sh:5158#1
+01:04 +1173: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0570 scripts/quality/test-harness.sh:5169#1
+01:04 +1174: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0571 scripts/quality/test-harness.sh:5177#1
+01:04 +1175: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0572 scripts/quality/test-harness.sh:5189#1
+01:04 +1176: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0573 scripts/quality/test-harness.sh:5201#1
+01:04 +1177: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0574 scripts/quality/test-harness.sh:5212#1
+01:04 +1178: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0575 scripts/quality/test-harness.sh:5221#1
+01:04 +1179: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0576 scripts/quality/test-harness.sh:5230#1
+01:05 +1180: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0577 scripts/quality/test-harness.sh:5239#1
+01:05 +1181: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0578 scripts/quality/test-harness.sh:5250#1
+01:05 +1182: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0579 scripts/quality/test-harness.sh:5260#1
+01:05 +1183: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0580 scripts/quality/test-harness.sh:5269#1
+01:05 +1184: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0581 scripts/quality/test-harness.sh:5279#1
+01:05 +1185: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0582 scripts/quality/test-harness.sh:5287#1
+01:05 +1186: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0583 scripts/quality/test-harness.sh:5297#1
+01:05 +1187: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0584 scripts/quality/test-harness.sh:5307#1
+01:05 +1188: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0585 scripts/quality/test-harness.sh:5320#1
+01:06 +1189: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0586 scripts/quality/test-harness.sh:5334#1
+01:06 +1190: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0587 scripts/quality/test-harness.sh:5347#1
+01:06 +1191: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0588 scripts/quality/test-harness.sh:5360#1
+01:06 +1192: All tests passed!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make analyze
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 47aca73bcce96a10ff2d2fa5b9644b78945d974a0c59239546ad32270d888f80
+Original output bytes: 82
+Original output lines: 3
+Summary output bytes: 81
+Summary output lines: 3
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh analyze --fatal-infos .
+Analyzing ....
+No issues found!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make lint
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: c6ea4e8bda2389ed81c0506c47b4c233dc49358c6e0501609e0dec20816c1593
+Original output bytes: 595
+Original output lines: 12
+Summary output bytes: 594
+Summary output lines: 12
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/lint/repository-boundaries.sh
+[lint] 检查跨 Feature 内部引用
+[lint] 检查 Widget/Page 直接持有或调用 API
+[lint] 检查 Controller 是否通过服务定位器获取 API
+[lint] 检查壳工程是否引用 Feature 内部实现
+[lint] 检查 GetX 路由与 Overlay 越界
+[lint] 检查生成类型是否泄漏到公共 API
+[lint] 检查 Workspace Package 依赖方向
+[lint] Workspace Package 依赖消费检查通过。
+[lint] 检查 Media Capture Android plugin discovery
+[lint] Media Capture Android plugin discovery 检查通过。
+[lint] 仓库边界检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: ced2337f38f6ec16498119c9335401de237220223a7c0daae3518f43cf477228
+Original output bytes: 228
+Original output lines: 4
+Summary output bytes: 227
+Summary output lines: 4
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart --check
+[codex-adapters] Codex 原生适配同步检查通过。
+bash scripts/dart-tool.sh run tool/harness_check.dart
+[harness-check] AI Harness 静态检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+git diff --check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Original output bytes: 0
+Original output lines: 0
+Summary output bytes: 11
+Summary output lines: 1
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+<no output>
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 2
+
+Output SHA-256: 29e2a8ba0ab30b66dfa5d471de41b0e2e36769ca711ff6b35f1fc13c30cc3171
+Original output bytes: 260332
+Original output lines: 2285
+Summary output bytes: 5309
+Summary output lines: 86
+Truncated: yes
+Selection: failure-root-context-v1
+
+## Output Summary
+
+```text
+bash scripts/check-prerequisites.sh
+[prerequisites] ripgrep 已就绪。
+bash scripts/dart-tool.sh format --output=none --set-exit-if-changed .
+Formatted 390 files (0 changed) in 1.67 seconds.
+bash scripts/dart-tool.sh analyze --fatal-infos .
+Analyzing ....
+No issues found!
+bash scripts/dart-tool.sh run tool/generate_media_capture_wire.dart --runtime dart --check
+[media-capture-wire] checked dart output (76e65a567971ca209e0b4f50412e79002a83eda04869149f21d136a7c6569d27)
+bash scripts/dart-tool.sh run tool/generate_media_capture_wire.dart --runtime android --check
+[media-capture-wire] checked android output (76e65a567971ca209e0b4f50412e79002a83eda04869149f21d136a7c6569d27)
+bash scripts/dart-tool.sh run tool/generate_media_capture_wire.dart --runtime ios --check
+[media-capture-wire] checked ios output (76e65a567971ca209e0b4f50412e79002a83eda04869149f21d136a7c6569d27)
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart --check
+[codex-adapters] Codex 原生适配同步检查通过。
+bash scripts/dart-tool.sh run tool/harness_check.dart
+[harness-check] AI Harness 静态检查通过。
+bash scripts/dart-tool.sh run tool/validate_ui_specs.dart
+[spec-check] 当前没有 UI 行为 Spec，跳过。
+bash scripts/lint/repository-boundaries.sh
+[lint] 检查跨 Feature 内部引用
+[lint] 检查 Widget/Page 直接持有或调用 API
+[lint] 检查 Controller 是否通过服务定位器获取 API
+[lint] 检查壳工程是否引用 Feature 内部实现
+[lint] 检查 GetX 路由与 Overlay 越界
+[lint] 检查生成类型是否泄漏到公共 API
+[lint] 检查 Workspace Package 依赖方向
+[lint] Workspace Package 依赖消费检查通过。
+[lint] 检查 Media Capture Android plugin discovery
+[lint] Media Capture Android plugin discovery 检查通过。
+[lint] 仓库边界检查通过。
+bash scripts/lint/test-repository-boundaries.sh
+[lint-test] 仓库边界 Fixture 通过。
+00:00 +0: loading test/package_dependency_checker_test.dart
+00:00 +0: keeps the existing allowed dependency matrix compatible
+00:00 +1: accepts production, dev, conditional import, and export consumers
+00:00 +2: does not count comments or generated sources as consumers
+00:04 +3: distinguishes a test-only production dependency
+00:04 +4: reports an unused workspace dev dependency
+00:04 +5: rejects Demo direct access to lower-level runtime packages
+00:04 +6: rejects a redundant direct plugin discovery edge
+00:04 +7: requires every declared Android and iOS plugin entry
+...[summary byte limit reached; use the redacted CI artifact for full output]...
+00:04 +8: reports a package without real consumers or a structured role
+00:04 +9: reports source imports for unknown packages
+00:04 +10: reports unknown workspace packages in matrix mode
+00:04 +11: fails malformed graph metadata without leaking input paths
+00:07 +12: reports the current cleanup baseline exactly
+00:14 +13: All tests passed!
+bash scripts/quality/run-harness-tests.sh
+00:00 +0: loading test/harness_fixture_inventory_test.dart
+00:00 +0: test/harness_fixture_inventory_test.dart: Harness Fixture inventory is complete, ordered, and uniquely classified
+00:00 +1: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0001
+00:00 +2: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0002
+00:00 +3: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0003
+00:00 +4: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0004
+00:00 +5: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0005
+00:00 +6: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0006
+00:00 +7: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0007
+00:00 +8: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0008
+00:00 +9: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0009
+00:00 +10: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0010
+00:00 +11: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0011
+00:00 +12: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0012
+00:00 +13: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0013
+00:00 +14: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0014
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  test 1.30.0 (1.31.2 available)
+  test_api 0.7.10 (0.7.13 available)
+  test_core 0.6.16 (0.6.19 available)
+  vector_graphics 1.2.2 (1.2.3 available)
+  vector_graphics_compiler 1.2.3 (1.3.0 available)
+  vector_math 2.2.0 (2.4.2 available)
+  video_player 2.10.1 (2.13.0 available)
+  video_player_android 2.9.5 (2.12.0 available)
+  video_player_avfoundation 2.8.9 (2.11.0 available)
+  video_player_platform_interface 6.7.0 (6.9.0 available)
+  xml 6.6.1 (7.0.1 available)
+Got dependencies in `<repo>/app`!
+33 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading <repo>/app/packages/app_ui/test/theme/app_theme_test.dart
+00:00 +0: light theme exposes the Shoppe design tokens
+00:00 +1: bundles the local Shoppe fonts
+00:00 +2: All tests passed!
+make: *** [test] Error 1
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make test
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 2
+
+Output SHA-256: 841756b45a04fde8ad7773b41b59f4b8159d06b2d8735ecc9d862e30a7d5679b
+Original output bytes: 118581
+Original output lines: 1016
+Summary output bytes: 10545
+Summary output lines: 102
+Truncated: yes
+Selection: failure-root-context-v1
+
+## Output Summary
+
+```text
+  video_player_avfoundation 2.8.9 (2.11.0 available)
+  video_player_platform_interface 6.7.0 (6.9.0 available)
+  xml 6.6.1 (7.0.1 available)
+Got dependencies in `<repo>/app`!
+33 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading <repo>/app/apps/demo/test/auth/auth_state_test.dart
+00:00 +0: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator starts with a consistent logged-out state
+00:00 +1: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator owns state independently from other coordinators
+00:00 +2: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator publishes one consistent snapshot after authentication
+00:00 +3: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator does not notify when the same authentication is committed twice
+00:00 +4: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator updates only a user matching the current session
+00:00 +5: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator rejects a mismatched current user without changing state
+00:00 +6: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator clears session and user before one logout notification
+00:00 +7: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator dispatches constructor and attached resets in registration order
+00:00 +8: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator detach removes only its registration and is idempotent
+00:00 +9: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator same callback can be registered and detached independently
+00:00 +10: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator self-detach does not skip callbacks in the dispatch snapshot
+00:00 +11: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator registration during dispatch starts with the next logout
+00:00 +12: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator logout, detach, and dispose remain idempotent
+00:00 +13: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator reset failure cannot block logout or later registrations
+00:00 +14: <repo>/app/apps/demo/test/auth/auth_state_test.dart: AuthStateCoordinator reentrant logout does not recursively dispatch resets
+00:00 +15: <repo>/app/apps/demo/test/demo_app_test.dart: (setUpAll)
+00:00 +15: <repo>/app/apps/demo/test/demo_app_test.dart: renders the Shoppe welcome screen
+00:00 +16: <repo>/app/apps/demo/test/router/settings_router_test.dart: guards every logged-out Settings deep link
+00:00 +17: <repo>/app/apps/demo/test/router/settings_router_test.dart: guards every logged-out Settings deep link
+00:00 +18: <repo>/app/apps/demo/test/router/account_services_router_test.dart: guards account service deep links while logged out
+00:01 +19: <repo>/app/apps/demo/test/router/account_services_router_test.dart: guards account service deep links while logged out
+00:01 +20: <repo>/app/apps/demo/test/router/account_services_router_test.dart: guards account service deep links while logged out
+00:01 +21: <repo>/app/apps/demo/test/router/account_services_router_test.dart: guards account service deep links while logged out
+00:01 +22: <repo>/app/apps/demo/test/router/account_services_router_test.dart: guards account service deep links while logged out
+00:01 +23: <repo>/app/apps/demo/test/router/account_services_router_test.dart: guards account service deep links while logged out
+00:01 +24: <repo>/app/apps/demo/test/router/account_services_router_test.dart: guards account service deep links while logged out
+00:01 +25: <repo>/app/apps/demo/test/router/account_services_router_test.dart: guards account service deep links while logged out
+00:01 +26: <repo>/app/apps/demo/test/router/account_services_router_test.dart: guards account service deep links while logged out
+00:01 +27: <repo>/app/apps/demo/test/router/account_services_router_test.dart: guards account service deep links while logged out
+00:01 +28: <repo>/app/apps/demo/test/router/settings_router_test.dart: opens Settings from Profile and publishes Profile edits
+00:01 +29: <repo>/app/apps/demo/test/router/settings_router_test.dart: opens Settings from Profile and publishes Profile edits
+00:02 +30: <repo>/app/apps/demo/test/router/settings_router_test.dart: opens Settings from Profile and publishes Profile edits
+00:02 +31: <repo>/app/apps/demo/test/router/settings_router_test.dart: opens Settings from Profile and publishes Profile edits
+00:02 +32: <repo>/app/apps/demo/test/router/demo_router_test.dart: navigates all five authenticated branches through the Shell
+00:02 +33: <repo>/app/apps/demo/test/router/account_services_router_test.dart: Profile opens Rewards and local Support through public routes
+00:02 +34: <repo>/app/apps/demo/test/router/account_services_router_test.dart: Profile opens Rewards and local Support through public routes
+00:02 +35: <repo>/app/apps/demo/test/router/account_services_router_test.dart: Profile opens Rewards and local Support through public routes
+00:03 +36: <repo>/app/apps/demo/test/router/demo_router_test.dart: preserves branch child stacks and repeats return to branch root
+00:03 +37: <repo>/app/apps/demo/test/router/demo_router_test.dart: preserves branch child stacks and repeats return to branch root
+00:03 +38: <repo>/app/apps/demo/test/router/checkout_router_test.dart: guards an unauthenticated Checkout deep link
+00:03 +39: <repo>/app/apps/demo/test/router/checkout_router_test.dart: guards an unauthenticated Checkout deep link
+00:03 +40: <repo>/app/apps/demo/test/router/checkout_router_test.dart: guards an unauthenticated Checkout deep link
+00:03 +41: <repo>/app/apps/demo/test/router/account_services_router_test.dart: Settings opens shared payment methods and addresses
+...[summary byte limit reached; use the redacted CI artifact for full output]...
+00:03 +42: <repo>/app/apps/demo/test/router/demo_router_test.dart: Back leaves a child branch without returning to Auth and keeps scroll
+00:03 +43: <repo>/app/apps/demo/test/router/demo_router_test.dart: Back leaves a child branch without returning to Auth and keeps scroll
+00:03 +44: <repo>/app/apps/demo/test/router/demo_router_test.dart: Back leaves a child branch without returning to Auth and keeps scroll
+00:03 +45: <repo>/app/apps/demo/test/router/checkout_router_test.dart: opens Checkout from Cart without the main Shell
+00:04 +46: <repo>/app/apps/demo/test/router/discovery_router_test.dart: guards Search, Promotions and Orders deep links when logged out
+00:04 +47: <repo>/app/apps/demo/test/router/discovery_router_test.dart: guards Search, Promotions and Orders deep links when logged out
+00:04 +48: <repo>/app/apps/demo/test/router/discovery_router_test.dart: guards Search, Promotions and Orders deep links when logged out
+00:04 +49: <repo>/app/apps/demo/test/router/discovery_router_test.dart: guards Search, Promotions and Orders deep links when logged out
+00:04 +50: <repo>/app/apps/demo/test/router/discovery_router_test.dart: guards Search, Promotions and Orders deep links when logged out
+00:04 +51: <repo>/app/apps/demo/test/router/product_router_test.dart: opens Product detail from an authenticated deep link
+00:04 +52: <repo>/app/apps/demo/test/router/product_router_test.dart: opens Product detail from an authenticated deep link
+00:04 +53: <repo>/app/apps/demo/test/router/product_router_test.dart: opens Product detail from an authenticated deep link
+00:05 +54: <repo>/app/apps/demo/test/router/discovery_router_test.dart: Shop opens Search and Promotions through public routes
+00:05 +55: <repo>/app/apps/demo/test/router/discovery_router_test.dart: Shop opens Search and Promotions through public routes
+00:05 +56: <repo>/app/apps/demo/test/router/discovery_router_test.dart: Shop opens Search and Promotions through public routes
+00:05 +57: <repo>/app/apps/demo/test/router/discovery_router_test.dart: Shop opens Search and Promotions through public routes
+00:05 +58: <repo>/app/apps/demo/test/router/discovery_router_test.dart: Shop opens Search and Promotions through public routes
+00:05 +59: <repo>/app/apps/demo/test/router/product_router_test.dart: Wishlist Add to Cart mutates the shared Cart
+00:05 +60: <repo>/app/apps/demo/test/router/product_router_test.dart: Wishlist Add to Cart mutates the shared Cart
+00:05 +61: <repo>/app/apps/demo/test/router/demo_router_test.dart: an unregistered email authenticates once and opens Profile
+00:05 +62: <repo>/app/apps/demo/test/router/product_router_test.dart: Shop and Cart product cards use the same Product route
+00:05 +63: <repo>/app/apps/demo/test/router/product_router_test.dart: Shop and Cart product cards use the same Product route
+00:05 +64: <repo>/app/apps/demo/test/router/product_router_test.dart: Shop and Cart product cards use the same Product route
+00:06 +65: <repo>/app/apps/demo/test/router/product_router_test.dart: Shop and Cart product cards use the same Product route
+00:06 +66: <repo>/app/apps/demo/test/router/product_router_test.dart: Shop and Cart product cards use the same Product route
+00:06 +67: All tests passed!
+[test] app_core
+00:00 +0: loading test/network/api_client_test.dart
+00:00 +0: test/network/api_client_test.dart: ApiClient delegates the request and returns a typed success
+00:00 +1: test/value/media_resource_id_test.dart: MediaResourceId accepts only the closed lowercase representation
+00:00 +2: test/network/api_client_test.dart: ApiClient passes through a transport failure response
+  path_provider_platform_interface 2.1.2 (2.1.3 available)
+  test 1.30.0 (1.31.2 available)
+  test_api 0.7.10 (0.7.13 available)
+  test_core 0.6.16 (0.6.19 available)
+  vector_graphics 1.2.2 (1.2.3 available)
+  vector_graphics_compiler 1.2.3 (1.3.0 available)
+  vector_math 2.2.0 (2.4.2 available)
+  video_player 2.10.1 (2.13.0 available)
+  video_player_android 2.9.5 (2.12.0 available)
+  video_player_avfoundation 2.8.9 (2.11.0 available)
+  video_player_platform_interface 6.7.0 (6.9.0 available)
+  xml 6.6.1 (7.0.1 available)
+Got dependencies in `<repo>/app`!
+33 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading <repo>/app/packages/app_ui/test/theme/app_theme_test.dart
+00:00 +0: light theme exposes the Shoppe design tokens
+00:00 +1: bundles the local Shoppe fonts
+00:00 +2: All tests passed!
+make: *** [test] Error 1
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make format
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 8d8e00f8c6a6f5433cff534f93650f747b842ff756378b30d0bac645e103d2de
+Original output bytes: 120
+Original output lines: 2
+Summary output bytes: 119
+Summary output lines: 2
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh format --output=none --set-exit-if-changed .
+Formatted 390 files (0 changed) in 1.76 seconds.
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make analyze
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 47aca73bcce96a10ff2d2fa5b9644b78945d974a0c59239546ad32270d888f80
+Original output bytes: 82
+Original output lines: 3
+Summary output bytes: 81
+Summary output lines: 3
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh analyze --fatal-infos .
+Analyzing ....
+No issues found!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-test
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 407c0ede61cebe4b08da4f87f4e64b0ec45fac6f7e29cd5857a2f0e9c33c5cc4
+Original output bytes: 129580
+Original output lines: 1197
+Summary output bytes: 6038
+Summary output lines: 51
+Truncated: yes
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/quality/run-harness-tests.sh
+00:00 +0: loading test/harness_fixture_inventory_test.dart
+00:00 +0: test/harness_fixture_inventory_test.dart: Harness Fixture inventory is complete, ordered, and uniquely classified
+00:00 +1: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0001
+00:00 +2: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0002
+00:00 +3: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0003
+00:00 +4: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0004
+00:00 +5: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0005
+00:00 +6: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0006
+00:00 +7: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0007
+00:00 +8: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0008
+00:00 +9: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0009
+00:00 +10: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0010
+00:00 +11: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0011
+00:00 +12: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0012
+00:00 +13: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0013
+00:00 +14: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0014
+00:00 +15: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0015
+00:00 +16: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0016
+00:00 +17: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0017
+01:00 +1163: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0560 scripts/quality/test-harness.sh:5043#1
+01:00 +1164: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0561 scripts/quality/test-harness.sh:5050#1
+01:00 +1165: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0562 scripts/quality/test-harness.sh:5054#1
+01:00 +1166: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0563 scripts/quality/test-harness.sh:5063#1
+01:00 +1167: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0564 scripts/quality/test-harness.sh:5085#1
+...[summary byte limit reached; use the redacted CI artifact for full output]...
+01:00 +1168: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0565 scripts/quality/test-harness.sh:5109#1
+01:00 +1169: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0566 scripts/quality/test-harness.sh:5119#1
+01:00 +1170: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0567 scripts/quality/test-harness.sh:5133#1
+01:01 +1171: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0568 scripts/quality/test-harness.sh:5144#1
+01:01 +1172: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0569 scripts/quality/test-harness.sh:5158#1
+01:01 +1173: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0570 scripts/quality/test-harness.sh:5169#1
+01:01 +1174: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0571 scripts/quality/test-harness.sh:5177#1
+01:01 +1175: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0572 scripts/quality/test-harness.sh:5189#1
+01:01 +1176: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0573 scripts/quality/test-harness.sh:5201#1
+01:01 +1177: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0574 scripts/quality/test-harness.sh:5212#1
+01:01 +1178: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0575 scripts/quality/test-harness.sh:5221#1
+01:01 +1179: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0576 scripts/quality/test-harness.sh:5230#1
+01:02 +1180: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0577 scripts/quality/test-harness.sh:5239#1
+01:02 +1181: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0578 scripts/quality/test-harness.sh:5250#1
+01:02 +1182: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0579 scripts/quality/test-harness.sh:5260#1
+01:02 +1183: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0580 scripts/quality/test-harness.sh:5269#1
+01:02 +1184: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0581 scripts/quality/test-harness.sh:5279#1
+01:02 +1185: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0582 scripts/quality/test-harness.sh:5287#1
+01:02 +1186: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0583 scripts/quality/test-harness.sh:5297#1
+01:02 +1187: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0584 scripts/quality/test-harness.sh:5307#1
+01:02 +1188: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0585 scripts/quality/test-harness.sh:5320#1
+01:02 +1189: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0586 scripts/quality/test-harness.sh:5334#1
+01:03 +1190: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0587 scripts/quality/test-harness.sh:5347#1
+01:03 +1191: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0588 scripts/quality/test-harness.sh:5360#1
+01:03 +1192: All tests passed!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: ced2337f38f6ec16498119c9335401de237220223a7c0daae3518f43cf477228
+Original output bytes: 228
+Original output lines: 4
+Summary output bytes: 227
+Summary output lines: 4
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart --check
+[codex-adapters] Codex 原生适配同步检查通过。
+bash scripts/dart-tool.sh run tool/harness_check.dart
+[harness-check] AI Harness 静态检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+git diff --check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Original output bytes: 0
+Original output lines: 0
+Summary output bytes: 11
+Summary output lines: 1
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+<no output>
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make codex-adapters
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 5db6a5c82bacb4c3c0ec568ac4bef410348435aef2bc32e6a41225428353bc30
+Original output bytes: 108
+Original output lines: 2
+Summary output bytes: 107
+Summary output lines: 2
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart
+[codex-adapters] Codex 原生适配已同步。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make format
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: d0d9d0aea37c719fa1eef9d105c8dc8f0c7cb9f6c27a53e264654e4ded2f7843
+Original output bytes: 120
+Original output lines: 2
+Summary output bytes: 119
+Summary output lines: 2
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh format --output=none --set-exit-if-changed .
+Formatted 390 files (0 changed) in 2.01 seconds.
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make analyze
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 47aca73bcce96a10ff2d2fa5b9644b78945d974a0c59239546ad32270d888f80
+Original output bytes: 82
+Original output lines: 3
+Summary output bytes: 81
+Summary output lines: 3
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh analyze --fatal-infos .
+Analyzing ....
+No issues found!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make codex-adapters-check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: cc0f473c924b8bc8f76a223a42f3f77b7174812a2971281f7e88f5e637e44bae
+Original output bytes: 125
+Original output lines: 2
+Summary output bytes: 124
+Summary output lines: 2
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart --check
+[codex-adapters] Codex 原生适配同步检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-test
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 717569c5e0b188aa95c149f8c75d1eba0203087d065a2149facbc463528b1ea2
+Original output bytes: 131930
+Original output lines: 1198
+Summary output bytes: 6038
+Summary output lines: 51
+Truncated: yes
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/quality/run-harness-tests.sh
+00:00 +0: loading test/harness_fixture_inventory_test.dart
+00:00 +0: test/harness_fixture_inventory_test.dart: Harness Fixture inventory is complete, ordered, and uniquely classified
+00:00 +1: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0001
+00:00 +2: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0002
+00:00 +3: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0003
+00:00 +4: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0004
+00:00 +5: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0005
+00:00 +6: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0006
+00:00 +7: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0007
+00:00 +8: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0008
+00:00 +9: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0009
+00:00 +10: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0010
+00:00 +11: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0011
+00:00 +12: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0012
+00:00 +13: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0013
+00:00 +14: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0014
+00:00 +15: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0015
+00:00 +16: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0016
+00:00 +17: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0017
+01:00 +1165: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0561 scripts/quality/test-harness.sh:5044#1
+01:00 +1166: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0562 scripts/quality/test-harness.sh:5051#1
+01:00 +1167: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0563 scripts/quality/test-harness.sh:5055#1
+01:00 +1168: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0564 scripts/quality/test-harness.sh:5064#1
+01:00 +1169: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0565 scripts/quality/test-harness.sh:5086#1
+...[summary byte limit reached; use the redacted CI artifact for full output]...
+01:00 +1170: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0566 scripts/quality/test-harness.sh:5110#1
+01:00 +1171: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0567 scripts/quality/test-harness.sh:5120#1
+01:00 +1172: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0568 scripts/quality/test-harness.sh:5134#1
+01:01 +1173: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0569 scripts/quality/test-harness.sh:5145#1
+01:01 +1174: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0570 scripts/quality/test-harness.sh:5159#1
+01:01 +1175: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0571 scripts/quality/test-harness.sh:5170#1
+01:01 +1176: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0572 scripts/quality/test-harness.sh:5178#1
+01:01 +1177: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0573 scripts/quality/test-harness.sh:5190#1
+01:01 +1178: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0574 scripts/quality/test-harness.sh:5202#1
+01:01 +1179: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0575 scripts/quality/test-harness.sh:5213#1
+01:01 +1180: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0576 scripts/quality/test-harness.sh:5222#1
+01:01 +1181: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0577 scripts/quality/test-harness.sh:5231#1
+01:01 +1182: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0578 scripts/quality/test-harness.sh:5240#1
+01:02 +1183: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0579 scripts/quality/test-harness.sh:5251#1
+01:02 +1184: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0580 scripts/quality/test-harness.sh:5261#1
+01:02 +1185: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0581 scripts/quality/test-harness.sh:5270#1
+01:02 +1186: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0582 scripts/quality/test-harness.sh:5280#1
+01:02 +1187: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0583 scripts/quality/test-harness.sh:5288#1
+01:02 +1188: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0584 scripts/quality/test-harness.sh:5298#1
+01:02 +1189: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0585 scripts/quality/test-harness.sh:5308#1
+01:02 +1190: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0586 scripts/quality/test-harness.sh:5321#1
+01:02 +1191: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0587 scripts/quality/test-harness.sh:5335#1
+01:02 +1192: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0588 scripts/quality/test-harness.sh:5348#1
+01:03 +1193: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0589 scripts/quality/test-harness.sh:5361#1
+01:03 +1194: All tests passed!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make lint
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: c6ea4e8bda2389ed81c0506c47b4c233dc49358c6e0501609e0dec20816c1593
+Original output bytes: 595
+Original output lines: 12
+Summary output bytes: 594
+Summary output lines: 12
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/lint/repository-boundaries.sh
+[lint] 检查跨 Feature 内部引用
+[lint] 检查 Widget/Page 直接持有或调用 API
+[lint] 检查 Controller 是否通过服务定位器获取 API
+[lint] 检查壳工程是否引用 Feature 内部实现
+[lint] 检查 GetX 路由与 Overlay 越界
+[lint] 检查生成类型是否泄漏到公共 API
+[lint] 检查 Workspace Package 依赖方向
+[lint] Workspace Package 依赖消费检查通过。
+[lint] 检查 Media Capture Android plugin discovery
+[lint] Media Capture Android plugin discovery 检查通过。
+[lint] 仓库边界检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: ced2337f38f6ec16498119c9335401de237220223a7c0daae3518f43cf477228
+Original output bytes: 228
+Original output lines: 4
+Summary output bytes: 227
+Summary output lines: 4
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart --check
+[codex-adapters] Codex 原生适配同步检查通过。
+bash scripts/dart-tool.sh run tool/harness_check.dart
+[harness-check] AI Harness 静态检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+git diff --check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Original output bytes: 0
+Original output lines: 0
+Summary output bytes: 11
+Summary output lines: 1
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+<no output>
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+env TOOL_WORKDIR=app bash scripts/dart-tool.sh test test/implementation_digest_test.dart
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: b207236215206f5bd8f5b0e90d198d220e79ad9b4c1c1bd1730077df0d839275
+Original output bytes: 259
+Original output lines: 5
+Summary output bytes: 258
+Summary output lines: 5
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+00:00 +0: loading test/implementation_digest_test.dart
+00:00 +0: accepts one concrete canonical repository path
+00:00 +1: rejects encoded, platform-specific, and ambiguous paths
+00:00 +2: rejects duplicate paths after case folding
+00:00 +3: All tests passed!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make codex-adapters
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 5db6a5c82bacb4c3c0ec568ac4bef410348435aef2bc32e6a41225428353bc30
+Original output bytes: 108
+Original output lines: 2
+Summary output bytes: 107
+Summary output lines: 2
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart
+[codex-adapters] Codex 原生适配已同步。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make format
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 83f87ccdf7c6a7575d55cefdd5e9149e9f970eb1e7efe7f241c30bdb7cd9b13b
+Original output bytes: 120
+Original output lines: 2
+Summary output bytes: 119
+Summary output lines: 2
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh format --output=none --set-exit-if-changed .
+Formatted 391 files (0 changed) in 2.24 seconds.
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make analyze
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 47aca73bcce96a10ff2d2fa5b9644b78945d974a0c59239546ad32270d888f80
+Original output bytes: 82
+Original output lines: 3
+Summary output bytes: 81
+Summary output lines: 3
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh analyze --fatal-infos .
+Analyzing ....
+No issues found!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make codex-adapters-check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: cc0f473c924b8bc8f76a223a42f3f77b7174812a2971281f7e88f5e637e44bae
+Original output bytes: 125
+Original output lines: 2
+Summary output bytes: 124
+Summary output lines: 2
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart --check
+[codex-adapters] Codex 原生适配同步检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-test
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: bc204ac33d5c8d70853b9efd1e1fd90bbfbe49540546761a196e5d12a26de082
+Original output bytes: 144359
+Original output lines: 1206
+Summary output bytes: 6038
+Summary output lines: 51
+Truncated: yes
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/quality/run-harness-tests.sh
+00:00 +0: loading test/harness_fixture_inventory_test.dart
+00:00 +0: test/harness_fixture_inventory_test.dart: Harness Fixture inventory is complete, ordered, and uniquely classified
+00:00 +1: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0001
+00:00 +2: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0002
+00:00 +3: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0003
+00:00 +4: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0004
+00:00 +5: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0005
+00:00 +6: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0006
+00:00 +7: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0007
+00:00 +8: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0008
+00:00 +9: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0009
+00:00 +10: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0010
+00:00 +11: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0011
+00:00 +12: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0012
+00:00 +13: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0013
+00:00 +14: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0014
+00:00 +15: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0015
+00:00 +16: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0016
+00:00 +17: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0017
+01:52 +1173: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0565 scripts/quality/test-harness.sh:5056#1
+01:52 +1174: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0566 scripts/quality/test-harness.sh:5063#1
+01:52 +1175: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0567 scripts/quality/test-harness.sh:5067#1
+01:52 +1176: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0568 scripts/quality/test-harness.sh:5076#1
+01:52 +1177: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0569 scripts/quality/test-harness.sh:5098#1
+...[summary byte limit reached; use the redacted CI artifact for full output]...
+01:52 +1178: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0570 scripts/quality/test-harness.sh:5122#1
+01:53 +1179: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0571 scripts/quality/test-harness.sh:5132#1
+01:53 +1180: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0572 scripts/quality/test-harness.sh:5146#1
+01:53 +1181: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0573 scripts/quality/test-harness.sh:5157#1
+01:53 +1182: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0574 scripts/quality/test-harness.sh:5171#1
+01:53 +1183: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0575 scripts/quality/test-harness.sh:5182#1
+01:53 +1184: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0576 scripts/quality/test-harness.sh:5190#1
+01:53 +1185: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0577 scripts/quality/test-harness.sh:5202#1
+01:53 +1186: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0578 scripts/quality/test-harness.sh:5214#1
+01:53 +1187: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0579 scripts/quality/test-harness.sh:5225#1
+01:54 +1188: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0580 scripts/quality/test-harness.sh:5234#1
+01:54 +1189: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0581 scripts/quality/test-harness.sh:5243#1
+01:54 +1190: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0582 scripts/quality/test-harness.sh:5252#1
+01:54 +1191: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0583 scripts/quality/test-harness.sh:5263#1
+01:54 +1192: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0584 scripts/quality/test-harness.sh:5273#1
+01:54 +1193: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0585 scripts/quality/test-harness.sh:5282#1
+01:54 +1194: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0586 scripts/quality/test-harness.sh:5292#1
+01:54 +1195: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0587 scripts/quality/test-harness.sh:5300#1
+01:54 +1196: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0588 scripts/quality/test-harness.sh:5310#1
+01:55 +1197: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0589 scripts/quality/test-harness.sh:5320#1
+01:55 +1198: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0590 scripts/quality/test-harness.sh:5333#1
+01:55 +1199: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0591 scripts/quality/test-harness.sh:5347#1
+01:55 +1200: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0592 scripts/quality/test-harness.sh:5360#1
+01:55 +1201: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0593 scripts/quality/test-harness.sh:5373#1
+01:55 +1202: All tests passed!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make lint
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: c6ea4e8bda2389ed81c0506c47b4c233dc49358c6e0501609e0dec20816c1593
+Original output bytes: 595
+Original output lines: 12
+Summary output bytes: 594
+Summary output lines: 12
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/lint/repository-boundaries.sh
+[lint] 检查跨 Feature 内部引用
+[lint] 检查 Widget/Page 直接持有或调用 API
+[lint] 检查 Controller 是否通过服务定位器获取 API
+[lint] 检查壳工程是否引用 Feature 内部实现
+[lint] 检查 GetX 路由与 Overlay 越界
+[lint] 检查生成类型是否泄漏到公共 API
+[lint] 检查 Workspace Package 依赖方向
+[lint] Workspace Package 依赖消费检查通过。
+[lint] 检查 Media Capture Android plugin discovery
+[lint] Media Capture Android plugin discovery 检查通过。
+[lint] 仓库边界检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: ced2337f38f6ec16498119c9335401de237220223a7c0daae3518f43cf477228
+Original output bytes: 228
+Original output lines: 4
+Summary output bytes: 227
+Summary output lines: 4
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart --check
+[codex-adapters] Codex 原生适配同步检查通过。
+bash scripts/dart-tool.sh run tool/harness_check.dart
+[harness-check] AI Harness 静态检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+git diff --check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Original output bytes: 0
+Original output lines: 0
+Summary output bytes: 11
+Summary output lines: 1
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+<no output>
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make format
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: ba71264af25f3589929f6609fdbed50e35d1bda1e8a48213f76064963a39f856
+Original output bytes: 120
+Original output lines: 2
+Summary output bytes: 119
+Summary output lines: 2
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh format --output=none --set-exit-if-changed .
+Formatted 391 files (0 changed) in 7.71 seconds.
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+env TOOL_WORKDIR=app bash scripts/dart-tool.sh test test/implementation_digest_test.dart
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: b207236215206f5bd8f5b0e90d198d220e79ad9b4c1c1bd1730077df0d839275
+Original output bytes: 259
+Original output lines: 5
+Summary output bytes: 258
+Summary output lines: 5
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+00:00 +0: loading test/implementation_digest_test.dart
+00:00 +0: accepts one concrete canonical repository path
+00:00 +1: rejects encoded, platform-specific, and ambiguous paths
+00:00 +2: rejects duplicate paths after case folding
+00:00 +3: All tests passed!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make analyze
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 47aca73bcce96a10ff2d2fa5b9644b78945d974a0c59239546ad32270d888f80
+Original output bytes: 82
+Original output lines: 3
+Summary output bytes: 81
+Summary output lines: 3
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh analyze --fatal-infos .
+Analyzing ....
+No issues found!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make codex-adapters-check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: cc0f473c924b8bc8f76a223a42f3f77b7174812a2971281f7e88f5e637e44bae
+Original output bytes: 125
+Original output lines: 2
+Summary output bytes: 124
+Summary output lines: 2
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart --check
+[codex-adapters] Codex 原生适配同步检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-test
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 9529e0e53ab187cda9724a7468b0ed31a4235d43c530dc66807070c123f3fcf6
+Original output bytes: 156037
+Original output lines: 1205
+Summary output bytes: 6038
+Summary output lines: 51
+Truncated: yes
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/quality/run-harness-tests.sh
+00:00 +0: loading test/harness_fixture_inventory_test.dart
+00:00 +0: test/harness_fixture_inventory_test.dart: Harness Fixture inventory is complete, ordered, and uniquely classified
+00:00 +1: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0001
+00:00 +2: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0002
+00:00 +3: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0003
+00:00 +4: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0004
+00:00 +5: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0005
+00:00 +6: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0006
+00:00 +7: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0007
+00:00 +8: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0008
+00:00 +9: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0009
+00:00 +10: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0010
+00:00 +11: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0011
+00:00 +12: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0012
+00:00 +13: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0013
+00:00 +14: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0014
+00:00 +15: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0015
+00:00 +16: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0016
+00:00 +17: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0017
+01:39 +1173: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0565 scripts/quality/test-harness.sh:5056#1
+01:39 +1174: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0566 scripts/quality/test-harness.sh:5063#1
+01:40 +1175: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0567 scripts/quality/test-harness.sh:5067#1
+01:40 +1176: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0568 scripts/quality/test-harness.sh:5076#1
+01:40 +1177: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0569 scripts/quality/test-harness.sh:5098#1
+...[summary byte limit reached; use the redacted CI artifact for full output]...
+01:40 +1178: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0570 scripts/quality/test-harness.sh:5122#1
+01:40 +1179: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0571 scripts/quality/test-harness.sh:5132#1
+01:40 +1180: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0572 scripts/quality/test-harness.sh:5146#1
+01:41 +1181: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0573 scripts/quality/test-harness.sh:5157#1
+01:41 +1182: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0574 scripts/quality/test-harness.sh:5171#1
+01:41 +1183: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0575 scripts/quality/test-harness.sh:5182#1
+01:41 +1184: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0576 scripts/quality/test-harness.sh:5190#1
+01:41 +1185: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0577 scripts/quality/test-harness.sh:5202#1
+01:41 +1186: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0578 scripts/quality/test-harness.sh:5214#1
+01:41 +1187: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0579 scripts/quality/test-harness.sh:5225#1
+01:42 +1188: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0580 scripts/quality/test-harness.sh:5234#1
+01:42 +1189: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0581 scripts/quality/test-harness.sh:5243#1
+01:42 +1190: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0582 scripts/quality/test-harness.sh:5252#1
+01:42 +1191: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0583 scripts/quality/test-harness.sh:5263#1
+01:42 +1192: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0584 scripts/quality/test-harness.sh:5273#1
+01:42 +1193: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0585 scripts/quality/test-harness.sh:5282#1
+01:42 +1194: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0586 scripts/quality/test-harness.sh:5292#1
+01:42 +1195: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0587 scripts/quality/test-harness.sh:5300#1
+01:43 +1196: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0588 scripts/quality/test-harness.sh:5310#1
+01:43 +1197: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0589 scripts/quality/test-harness.sh:5320#1
+01:43 +1198: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0590 scripts/quality/test-harness.sh:5333#1
+01:43 +1199: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0591 scripts/quality/test-harness.sh:5347#1
+01:43 +1200: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0592 scripts/quality/test-harness.sh:5360#1
+01:43 +1201: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0593 scripts/quality/test-harness.sh:5373#1
+01:43 +1202: All tests passed!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make lint
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: c6ea4e8bda2389ed81c0506c47b4c233dc49358c6e0501609e0dec20816c1593
+Original output bytes: 595
+Original output lines: 12
+Summary output bytes: 594
+Summary output lines: 12
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/lint/repository-boundaries.sh
+[lint] 检查跨 Feature 内部引用
+[lint] 检查 Widget/Page 直接持有或调用 API
+[lint] 检查 Controller 是否通过服务定位器获取 API
+[lint] 检查壳工程是否引用 Feature 内部实现
+[lint] 检查 GetX 路由与 Overlay 越界
+[lint] 检查生成类型是否泄漏到公共 API
+[lint] 检查 Workspace Package 依赖方向
+[lint] Workspace Package 依赖消费检查通过。
+[lint] 检查 Media Capture Android plugin discovery
+[lint] Media Capture Android plugin discovery 检查通过。
+[lint] 仓库边界检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: ced2337f38f6ec16498119c9335401de237220223a7c0daae3518f43cf477228
+Original output bytes: 228
+Original output lines: 4
+Summary output bytes: 227
+Summary output lines: 4
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart --check
+[codex-adapters] Codex 原生适配同步检查通过。
+bash scripts/dart-tool.sh run tool/harness_check.dart
+[harness-check] AI Harness 静态检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+git diff --check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Original output bytes: 0
+Original output lines: 0
+Summary output bytes: 11
+Summary output lines: 1
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+<no output>
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+git diff --check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Original output bytes: 0
+Original output lines: 0
+Summary output bytes: 11
+Summary output lines: 1
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+<no output>
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make format
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: bb51e269c26984b84a068889e2fb39bcb1fdf489adeae58ad9b8cbbe8bbcd863
+Original output bytes: 120
+Original output lines: 2
+Summary output bytes: 119
+Summary output lines: 2
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh format --output=none --set-exit-if-changed .
+Formatted 391 files (0 changed) in 2.07 seconds.
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+env TOOL_WORKDIR=app bash scripts/dart-tool.sh test test/implementation_digest_test.dart
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: b207236215206f5bd8f5b0e90d198d220e79ad9b4c1c1bd1730077df0d839275
+Original output bytes: 259
+Original output lines: 5
+Summary output bytes: 258
+Summary output lines: 5
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+00:00 +0: loading test/implementation_digest_test.dart
+00:00 +0: accepts one concrete canonical repository path
+00:00 +1: rejects encoded, platform-specific, and ambiguous paths
+00:00 +2: rejects duplicate paths after case folding
+00:00 +3: All tests passed!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make analyze
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 47aca73bcce96a10ff2d2fa5b9644b78945d974a0c59239546ad32270d888f80
+Original output bytes: 82
+Original output lines: 3
+Summary output bytes: 81
+Summary output lines: 3
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh analyze --fatal-infos .
+Analyzing ....
+No issues found!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-test
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 92ac67408faa1dd749c520d4d8870babf94efcd5384110ecd4078178fb1d214c
+Original output bytes: 139592
+Original output lines: 1205
+Summary output bytes: 6038
+Summary output lines: 51
+Truncated: yes
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/quality/run-harness-tests.sh
+00:00 +0: loading test/harness_fixture_inventory_test.dart
+00:00 +0: test/harness_fixture_inventory_test.dart: Harness Fixture inventory is complete, ordered, and uniquely classified
+00:00 +1: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0001
+00:00 +2: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0002
+00:00 +3: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0003
+00:00 +4: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0004
+00:00 +5: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0005
+00:00 +6: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0006
+00:00 +7: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0007
+00:00 +8: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0008
+00:00 +9: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0009
+00:00 +10: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0010
+00:00 +11: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0011
+00:00 +12: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0012
+00:00 +13: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0013
+00:00 +14: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0014
+00:00 +15: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0015
+00:00 +16: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0016
+00:00 +17: test/harness_fixture_inventory_test.dart: Harness Fixture inventory harness-0017
+01:01 +1173: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0565 scripts/quality/test-harness.sh:5056#1
+01:01 +1174: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0566 scripts/quality/test-harness.sh:5063#1
+01:01 +1175: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0567 scripts/quality/test-harness.sh:5067#1
+01:01 +1176: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0568 scripts/quality/test-harness.sh:5076#1
+01:01 +1177: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0569 scripts/quality/test-harness.sh:5098#1
+...[summary byte limit reached; use the redacted CI artifact for full output]...
+01:01 +1178: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0570 scripts/quality/test-harness.sh:5122#1
+01:01 +1179: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0571 scripts/quality/test-harness.sh:5132#1
+01:01 +1180: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0572 scripts/quality/test-harness.sh:5146#1
+01:01 +1181: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0573 scripts/quality/test-harness.sh:5157#1
+01:01 +1182: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0574 scripts/quality/test-harness.sh:5171#1
+01:02 +1183: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0575 scripts/quality/test-harness.sh:5182#1
+01:02 +1184: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0576 scripts/quality/test-harness.sh:5190#1
+01:02 +1185: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0577 scripts/quality/test-harness.sh:5202#1
+01:02 +1186: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0578 scripts/quality/test-harness.sh:5214#1
+01:02 +1187: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0579 scripts/quality/test-harness.sh:5225#1
+01:02 +1188: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0580 scripts/quality/test-harness.sh:5234#1
+01:02 +1189: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0581 scripts/quality/test-harness.sh:5243#1
+01:02 +1190: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0582 scripts/quality/test-harness.sh:5252#1
+01:02 +1191: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0583 scripts/quality/test-harness.sh:5263#1
+01:02 +1192: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0584 scripts/quality/test-harness.sh:5273#1
+01:03 +1193: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0585 scripts/quality/test-harness.sh:5282#1
+01:03 +1194: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0586 scripts/quality/test-harness.sh:5292#1
+01:03 +1195: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0587 scripts/quality/test-harness.sh:5300#1
+01:03 +1196: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0588 scripts/quality/test-harness.sh:5310#1
+01:03 +1197: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0589 scripts/quality/test-harness.sh:5320#1
+01:03 +1198: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0590 scripts/quality/test-harness.sh:5333#1
+01:03 +1199: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0591 scripts/quality/test-harness.sh:5347#1
+01:03 +1200: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0592 scripts/quality/test-harness.sh:5360#1
+01:03 +1201: test/harness_fixture_catalog_test.dart: Harness parameterized Fixture catalog harness-0593 scripts/quality/test-harness.sh:5373#1
+01:03 +1202: All tests passed!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: ced2337f38f6ec16498119c9335401de237220223a7c0daae3518f43cf477228
+Original output bytes: 228
+Original output lines: 4
+Summary output bytes: 227
+Summary output lines: 4
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart --check
+[codex-adapters] Codex 原生适配同步检查通过。
+bash scripts/dart-tool.sh run tool/harness_check.dart
+[harness-check] AI Harness 静态检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+git diff --check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Original output bytes: 0
+Original output lines: 0
+Summary output bytes: 11
+Summary output lines: 1
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+<no output>
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make format
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: d4ed8c647b0e10cb390d51eebf7d5adc9bc9d965b82b6ef0f8448caa48236f43
+Original output bytes: 120
+Original output lines: 2
+Summary output bytes: 119
+Summary output lines: 2
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh format --output=none --set-exit-if-changed .
+Formatted 391 files (0 changed) in 2.00 seconds.
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+env TOOL_WORKDIR=app bash scripts/dart-tool.sh test test/implementation_digest_test.dart
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: d41fb5668bb6692b001a1196e1d436038c9db8510c29bc8c4ce7553c5b0e8477
+Original output bytes: 321
+Original output lines: 6
+Summary output bytes: 320
+Summary output lines: 6
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+00:00 +0: loading test/implementation_digest_test.dart
+00:00 +0: accepts one concrete canonical repository path
+00:00 +1: rejects encoded, platform-specific, and ambiguous paths
+00:00 +2: rejects non-ASCII metadata before filesystem access
+00:00 +3: rejects duplicate paths after case folding
+00:00 +4: All tests passed!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make analyze
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: 47aca73bcce96a10ff2d2fa5b9644b78945d974a0c59239546ad32270d888f80
+Original output bytes: 82
+Original output lines: 3
+Summary output bytes: 81
+Summary output lines: 3
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh analyze --fatal-infos .
+Analyzing ....
+No issues found!
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+git diff --check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+Original output bytes: 0
+Original output lines: 0
+Summary output bytes: 11
+Summary output lines: 1
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+<no output>
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: ced2337f38f6ec16498119c9335401de237220223a7c0daae3518f43cf477228
+Original output bytes: 228
+Original output lines: 4
+Summary output bytes: 227
+Summary output lines: 4
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart --check
+[codex-adapters] Codex 原生适配同步检查通过。
+bash scripts/dart-tool.sh run tool/harness_check.dart
+[harness-check] AI Harness 静态检查通过。
+```
+
+Evidence format: bounded-v1
+
+## Command
+
+```text
+make harness-check
+```
+
+## Tool Versions
+
+```text
+GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+GNU Make 3.81
+Dart SDK version: 3.9.2 (stable) (Wed Aug 27 03:49:40 2025 -0700) on "macos_arm64"
+Flutter 3.35.7 • channel stable • https://github.com/flutter/flutter.git
+openjdk version "21.0.10" 2026-01-20
+Xcode 26.5
+Build version 17F42
+```
+
+## Result
+
+Exit code: 0
+
+Output SHA-256: ced2337f38f6ec16498119c9335401de237220223a7c0daae3518f43cf477228
+Original output bytes: 228
+Original output lines: 4
+Summary output bytes: 227
+Summary output lines: 4
+Truncated: no
+Selection: success-stable-lines-v1
+
+## Output Summary
+
+```text
+bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart --check
+[codex-adapters] Codex 原生适配同步检查通过。
+bash scripts/dart-tool.sh run tool/harness_check.dart
+[harness-check] AI Harness 静态检查通过。
+```

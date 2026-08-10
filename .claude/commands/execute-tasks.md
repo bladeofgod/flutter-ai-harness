@@ -52,10 +52,13 @@ Executor/范围冲突或跨平台实现未拆卡时停止；正文和实际 diff
    - MethodChannel/EventChannel、原生权限、Manifest、Entitlements 或平台安全配置。
    - 第三方依赖、GitHub Action、构建/安装/生成脚本或依赖来源。
    - `.claude/settings.json`、MCP、CI 权限，或 Command/Agent/Skill、适配生成器与脚本中会改变读写、命令、网络、凭据、提交或发布能力的执行语义；纯描述修正和未改变能力的生成适配同步不触发。
-7. 需要时由调用工作流运行必要的只读验证，再调用没有 Bash/写入能力的 `security-reviewer`；写入 `docs/reviews/security-<task-slug>.md` 时列出实际审查的 implementationFiles，并用 `implementation_digest.dart` 生成 implementationDigest。其首轮必须与普通 Review 保持独立，不读取普通 Reviewer 结论；不需要时不生成跳过报告。
+7. 需要时由调用工作流运行必要的只读验证，再调用没有 Bash/写入能力的 `security-reviewer`；写入 `docs/reviews/security-<task-slug>.md` 时列出实际审查的 implementationFiles，并在所属任务归档前用 `implementation_digest.dart` 为最终实现生成 implementationDigest。其首轮必须与普通 Review 保持独立，不读取普通 Reviewer 结论；不需要时不生成跳过报告。任务归档前任一 implementationFiles 内容变化都必须重新审查并更新摘要。
 8. 使用 `fix-review-findings` 修复全部适用报告中的 P0/P1，重新验证，并由各报告对应的 Reviewer 复审；任一修复改变了另一审查维度的代码时，两类 Reviewer 都必须复审。`execute-tasks` 已包含实现授权；自动修复最多三轮，超过后停止并请求用户决策。
-9. 将完成任务卡移入 `docs/tasks/done/`，并更新 Review 和其他仓库内任务引用。UI Spec、Audit、App Operator 报告不属于任务归档产物，不得随任务移动。
-10. 归档完成后重新运行 `make harness-check`；归档任务缺少已完成依赖、通过的普通 Review、要求的 Security Review、匹配当前实现的安全摘要或测试证据时门禁必须失败。
+9. 将完成任务卡移入 `docs/tasks/done/`，并更新其他仓库内任务引用；Review、Security Review、Evidence、
+   UI Spec、Audit 和 App Operator 报告都不得随任务移动或重写。
+10. 归档完成后重新运行 `make harness-check`；归档任务缺少已完成依赖、通过的普通 Review、要求的
+    Security Review、合法的安全快照元数据或测试证据时门禁必须失败。已归档报告不要求其摘要匹配后来
+    工作树内容；后续修改由新的任务、Review、Evidence 和摘要负责。
 
 归档前必须清零 P0/P1。P2 只有在记录负责人或 Follow-up 任务后才可延后。
 
@@ -67,6 +70,7 @@ Executor/范围冲突或跨平台实现未拆卡时停止；正文和实际 diff
 - 没有命令证据时不得宣称验证通过。
 - Security Review 只按任务标记或实际安全边界变化触发；不得把普通 UI、文案、格式化或不改变行为的重构升级为安全门禁。
 - 不删除无关文件，不覆盖已有工作。
+- 不回写归档 Review、Security Review 或 Evidence；后续修改和历史问题修复使用新的活动任务与执行产物。
 - 不自动生成 UI Spec/Audit，不调用 App Operator；这些能力只由人通过独立 UI 自动化流程安排。
 
 ## 交付
