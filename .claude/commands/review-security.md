@@ -25,7 +25,8 @@ argument-hint: "<task-card-path|scope> [diff=<git-range|working-tree>]"
 
 ## 执行
 
-1. 首轮使用 `security-reviewer` 独立审查，不向其提供普通 Review 结论。
+1. 首轮使用 `security-reviewer` 独立审查，不向其提供任何普通 Review Profile 的结论；它与普通 Profile
+   绑定同一冻结候选，运行环境支持时可并行启动，不支持时顺序运行但仍保持输入独立。
 2. 调用工作流只运行与安全假设直接相关的非破坏性验证，并把原始结果交给 Reviewer；不得让 Reviewer 自行执行 Bash。
 3. 静态分析、测试或构建已经失败时准确记录，不用安全审查掩盖基础门禁失败。
 

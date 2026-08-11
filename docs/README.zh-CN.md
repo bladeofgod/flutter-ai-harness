@@ -19,7 +19,7 @@ AI Harness
 ├── 项目契约：架构边界、编码规则、安全策略
 ├── 工作流：规划、执行、Review、修复、归档、发版检查
 ├── 任务系统：任务卡、依赖、执行者、验收条件
-├── Agent 系统：架构师、执行者、Reviewer、安全 Reviewer
+├── Agent 系统：架构师、执行者、按工作路由的 Reviewer、安全 Reviewer
 ├── 质量门禁：静态检查、测试、构建、证据、CI
 ├── AI 工具适配：Claude Code / Codex
 └── 参考技术栈与适配
@@ -86,7 +86,7 @@ https://github.com/bladeofgod/flutter-ai-harness.git
 ## 核心概览
 
 - 以一份权威项目契约为事实源，并生成 Codex 原生 Skill 与 Agent 适配。
-- 覆盖任务规划、Figma 拆解、实现、审查、按风险触发的安全审查和发版检查。
+- 覆盖任务规划、Figma 拆解、实现、按工作类型路由的审查、按风险触发的安全审查和发版检查。
 - 用仓库内架构门禁、Git Hooks、证据采集和 CI 检查约束交付过程。
 - 通过分层 Flutter Workspace 明确 Package、数据、路由和依赖注入边界。
 - 将 Android 和 iOS 作为一等宿主，并采用契约优先的平台通道规范。
@@ -96,10 +96,20 @@ https://github.com/bladeofgod/flutter-ai-harness.git
 产品输入或 Figma
         -> 任务卡
         -> 实现与聚焦测试
-        -> 独立审查
+        -> 按 workKinds 路由的独立审查
         -> 显式修复与复审
         -> 归档证据
 ```
+
+普通 Review 跟随任务类型，不再由一个通用角色包办：
+
+| 任务工作类型 | 独立 Review Profile |
+| --- | --- |
+| Flutter、Dart Client、Native、Bridge Adapter、集成、质量门禁 | Code Reviewer |
+| Harness Command、Agent、Validator、Fixture、Evidence、Adapter | Harness Reviewer |
+| Capability/Wire Contract，或独立的文档与规划 | Contract Reviewer |
+
+一张任务卡可以按固定顺序命中多个 Profile，所有发现仍聚合在同一份任务 Review 中；Security Review 是单独的条件性维度。修复后只重跑输入或结论实际受到影响的检查与 Review Profile。
 
 ## 运行参考 Demo
 

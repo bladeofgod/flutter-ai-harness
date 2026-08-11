@@ -19,7 +19,7 @@ AI Harness
 ├── Project contract: architecture boundaries, coding rules, security policy
 ├── Workflows: planning, execution, review, fixes, archival, release checks
 ├── Task system: task cards, dependencies, executors, acceptance criteria
-├── Agent system: architect, executors, reviewer, security reviewer
+├── Agent system: architect, executors, routed reviewers, security reviewer
 ├── Quality gates: static checks, tests, builds, evidence, CI
 ├── AI tool adapters: Claude Code and Codex
 └── Reference technology stacks and adapters
@@ -92,7 +92,7 @@ Read the complete [Agent adoption protocol](docs/adoption/AGENT_BOOTSTRAP.md), [
 ## At A Glance
 
 - One authoritative project contract with generated Codex-native Skill and Agent adapters.
-- Focused workflows for planning, Figma decomposition, implementation, review, risk-triggered security review, and release checks.
+- Focused workflows for planning, Figma decomposition, implementation, work-routed review, risk-triggered security review, and release checks.
 - Repository-owned architecture gates, Git hooks, evidence capture, and CI checks.
 - A layered Flutter workspace with explicit package, data, routing, and dependency-injection boundaries.
 - First-class Android and iOS host guidance, including contract-first platform channels.
@@ -102,10 +102,20 @@ Read the complete [Agent adoption protocol](docs/adoption/AGENT_BOOTSTRAP.md), [
 Product input or Figma
         -> task cards
         -> implementation and focused tests
-        -> independent review
+        -> workKinds-routed independent review
         -> explicit fixes and re-review
         -> archived evidence
 ```
+
+Ordinary review follows the task instead of using one general-purpose role:
+
+| Task work | Independent review profile |
+| --- | --- |
+| Flutter, Dart Client, Native, Bridge Adapter, integration, quality gates | Code Reviewer |
+| Harness commands, agents, validators, fixtures, evidence, adapters | Harness Reviewer |
+| Capability/Wire contracts, or standalone documentation and planning | Contract Reviewer |
+
+One task can select multiple profiles in a fixed order. Their findings stay in one aggregated task report, while Security Review remains a separate, conditional dimension. After a repair, only checks and review profiles whose inputs or conclusions changed are rerun.
 
 ## Run the Reference Demo
 

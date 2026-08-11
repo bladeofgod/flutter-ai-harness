@@ -34,6 +34,50 @@ final class HarnessFixtureCatalog {
     );
   }
 
+  HarnessFixtureCase requireCase(String id) {
+    _validateCaseId(id);
+    for (final fixtureCase in cases) {
+      if (fixtureCase.id == id) {
+        return fixtureCase;
+      }
+    }
+    throw HarnessFixtureSelectionException('Unknown Harness Fixture: $id');
+  }
+
+  List<HarnessFixtureCase> select({
+    Iterable<String> caseIds = const [],
+    Iterable<String> pathPrefixes = const [],
+  }) {
+    final requestedIds = caseIds.toSet();
+    final requestedPaths = pathPrefixes.toSet();
+    if (requestedIds.isEmpty && requestedPaths.isEmpty) {
+      throw const HarnessFixtureSelectionException(
+        'At least one Harness Fixture case or path selector is required.',
+      );
+    }
+
+    for (final id in requestedIds) {
+      _validateCaseId(id);
+      requireCase(id);
+    }
+    for (final path in requestedPaths) {
+      _validateRelativePath(path, 'Harness Fixture selector');
+      if (!cases.any((fixtureCase) => fixtureCase.touchesPath(path))) {
+        throw HarnessFixtureSelectionException(
+          'Harness Fixture path selector matched no cases: ${jsonEncode(path)}',
+        );
+      }
+    }
+
+    return List<HarnessFixtureCase>.unmodifiable(
+      cases.where(
+        (fixtureCase) =>
+            requestedIds.contains(fixtureCase.id) ||
+            requestedPaths.any(fixtureCase.touchesPath),
+      ),
+    );
+  }
+
   MaterializedHarnessFixture materialize(
     HarnessFixtureCase fixtureCase, {
     String? label,
@@ -69,6 +113,9 @@ final class HarnessFixtureCatalog {
     }
   }
 
+  MaterializedHarnessFixture materializeCase(String id, {String? label}) =>
+      materialize(requireCase(id), label: label);
+
   List<int> _readBlob(String digest) {
     if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(digest)) {
       throw FormatException('Invalid Harness Fixture blob digest: $digest');
@@ -93,6 +140,7 @@ final class HarnessFixtureCase {
     required this.diagnostics,
     required this.baseId,
     required this.state,
+    required this.mutationPaths,
   });
 
   final String id;
@@ -101,6 +149,14 @@ final class HarnessFixtureCase {
   final List<String> diagnostics;
   final String? baseId;
   final Map<String, HarnessFixtureEntity> state;
+  final List<String> mutationPaths;
+
+  bool touchesPath(String pathPrefix) => mutationPaths.any(
+    (path) =>
+        path == pathPrefix ||
+        path.startsWith('$pathPrefix/') ||
+        pathPrefix.startsWith('$path/'),
+  );
 
   factory HarnessFixtureCase.parse(
     String line,
@@ -131,17 +187,20 @@ final class HarnessFixtureCase {
     final state = Map<String, HarnessFixtureEntity>.of(
       base ?? const <String, HarnessFixtureEntity>{},
     );
+    final mutationPaths = <String>{};
     for (final value in json['deletes']! as List<Object?>) {
       if (value is! String) {
         throw FormatException('$id contains a non-string delete path.');
       }
       _validateRelativePath(value, id);
+      mutationPaths.add(value);
       state.removeWhere(
         (path, _) => path == value || path.startsWith('$value/'),
       );
     }
     for (final value in json['writes']! as List<Object?>) {
       final entity = HarnessFixtureEntity.parse(value, id);
+      mutationPaths.add(entity.path);
       state.removeWhere(
         (path, _) => path == entity.path || path.startsWith('${entity.path}/'),
       );
@@ -156,8 +215,18 @@ final class HarnessFixtureCase {
       ),
       baseId: baseId as String?,
       state: Map<String, HarnessFixtureEntity>.unmodifiable(state),
+      mutationPaths: List<String>.unmodifiable(mutationPaths),
     );
   }
+}
+
+final class HarnessFixtureSelectionException implements Exception {
+  const HarnessFixtureSelectionException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
 }
 
 enum HarnessFixtureEntityType { directory, file, link }
@@ -223,9 +292,36 @@ void _validateRelativePath(String path, String caseId) {
   if (path.isEmpty ||
       path.startsWith('/') ||
       path.contains('\\') ||
-      path.split('/').any((segment) => segment.isEmpty || segment == '..')) {
-    throw FormatException('$caseId contains an unsafe Fixture path: $path');
+      path.runes.any(_isUnsafePathRune) ||
+      path
+          .split('/')
+          .any(
+            (segment) => segment.isEmpty || segment == '.' || segment == '..',
+          )) {
+    throw FormatException(
+      '$caseId contains an unsafe Fixture path: ${jsonEncode(path)}',
+    );
   }
 }
+
+void _validateCaseId(String id) {
+  if (!RegExp(r'^harness-[0-9]{4}$').hasMatch(id)) {
+    throw HarnessFixtureSelectionException(
+      'Invalid Harness Fixture case ID: ${jsonEncode(id)}',
+    );
+  }
+}
+
+bool _isUnsafePathRune(int rune) =>
+    rune < 0x20 ||
+    rune == 0x7f ||
+    rune >= 0x80 && rune <= 0x9f ||
+    rune == 0x061c ||
+    rune == 0x200e ||
+    rune == 0x200f ||
+    rune == 0x2028 ||
+    rune == 0x2029 ||
+    rune >= 0x202a && rune <= 0x202e ||
+    rune >= 0x2066 && rune <= 0x2069;
 
 int _pathDepth(String path) => '/'.allMatches(path).length;

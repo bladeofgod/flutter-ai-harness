@@ -12,6 +12,7 @@ if [[ "$#" -ne 0 ]]; then
 fi
 FIXTURE_PARENT="$(mktemp -d "${TMPDIR:-/tmp}/flutter-ai-harness-check.XXXXXX")"
 FIXTURE_ROOT="$FIXTURE_PARENT/repo with spaces"
+export EVIDENCE_OUTPUT_ROOT="$FIXTURE_PARENT"
 RUN_CHECK_COUNT_FILE="$FIXTURE_PARENT/run-check-count"
 VALIDATOR_REQUEST_FIFO="$FIXTURE_PARENT/validator-request.fifo"
 VALIDATOR_RESPONSE_FIFO="$FIXTURE_PARENT/validator-response.fifo"
@@ -338,13 +339,29 @@ tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 Bridge engineer.
 MARKDOWN
-cat > "$FIXTURE_ROOT/.claude/agents/reviewer.md" <<'MARKDOWN'
+cat > "$FIXTURE_ROOT/.claude/agents/code-reviewer.md" <<'MARKDOWN'
 ---
-name: reviewer
-description: Reviewer
+name: code-reviewer
+description: Code reviewer
 tools: Read, Grep, Glob
 ---
-Reviewer.
+Code reviewer.
+MARKDOWN
+cat > "$FIXTURE_ROOT/.claude/agents/harness-reviewer.md" <<'MARKDOWN'
+---
+name: harness-reviewer
+description: Harness reviewer
+tools: Read, Grep, Glob
+---
+Harness reviewer.
+MARKDOWN
+cat > "$FIXTURE_ROOT/.claude/agents/contract-reviewer.md" <<'MARKDOWN'
+---
+name: contract-reviewer
+description: Contract reviewer
+tools: Read, Grep, Glob
+---
+Contract reviewer.
 MARKDOWN
 cat > "$FIXTURE_ROOT/.claude/agents/security-reviewer.md" <<'MARKDOWN'
 ---
@@ -360,6 +377,7 @@ description: Sample command
 argument-hint: "<target>... [scope]"
 ---
 使用 `sample-agent`。
+使用 `code-reviewer`。
 MARKDOWN
 cat > "$FIXTURE_ROOT/.claude/skills/sample-skill/SKILL.md" <<'MARKDOWN'
 ---
@@ -480,6 +498,8 @@ write_valid_done_task() {
   cat > "$FIXTURE_ROOT/docs/tasks/done/complete-task.md" <<'MARKDOWN'
 ---
 executor: task-executor
+platforms: []
+workKinds: [harness]
 blockedBy: []
 ---
 # Complete task
@@ -490,14 +510,191 @@ task: complete-task
 status: passed
 p0: 0
 p1: 0
+reviewFormat: routed-v1
+reviewProfiles: [harness-reviewer]
+---
+# Review
+
+## harness-reviewer
+
+ownerProfile: harness-reviewer
+
+No findings.
+MARKDOWN
+  write_gate_evidence_latest
+}
+
+write_routed_done_task() {
+  local executor="$1"
+  local platforms="$2"
+  local work_kinds="$3"
+  local profiles="$4"
+  local yaml_profiles="${profiles// /, }"
+  cat > "$FIXTURE_ROOT/docs/tasks/done/complete-task.md" <<MARKDOWN
+---
+executor: $executor
+platforms: $platforms
+workKinds: $work_kinds
+blockedBy: []
+---
+# Complete task
+MARKDOWN
+  cat > "$FIXTURE_ROOT/docs/reviews/execute-complete-task.md" <<MARKDOWN
+---
+task: complete-task
+status: passed
+p0: 0
+p1: 0
+reviewFormat: routed-v1
+reviewProfiles: [$yaml_profiles]
 ---
 # Review
 MARKDOWN
-  cat > "$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log" <<'LOG'
-## Command
+  for profile in $profiles; do
+    cat >> "$FIXTURE_ROOT/docs/reviews/execute-complete-task.md" <<MARKDOWN
 
-Exit code: 0
-LOG
+## $profile
+
+ownerProfile: $profile
+
+No findings.
+MARKDOWN
+  done
+  write_gate_evidence_latest
+}
+
+write_gate_evidence_latest() {
+  local evidence="$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+  local template="$FIXTURE_PARENT/gate-evidence-latest.valid"
+  if [[ -f "$template" ]]; then
+    cp "$template" "$evidence"
+    return
+  fi
+  rm -f -- "$evidence"
+  bash "$ROOT/scripts/quality/capture-evidence.sh" --gate harness-check \
+    "$evidence" -- bash -c 'echo "Harness Gate evidence fixture passed"' \
+    >/dev/null
+  cp "$evidence" "$template"
+}
+
+write_gate_evidence_failure_success() {
+  local evidence="$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+  local template="$FIXTURE_PARENT/gate-evidence-failure-success.valid"
+  if [[ -f "$template" ]]; then
+    cp "$template" "$evidence"
+    return
+  fi
+  rm -f -- "$evidence"
+  if bash "$ROOT/scripts/quality/capture-evidence.sh" --gate harness-check \
+    "$evidence" -- bash -c 'echo "Harness Gate first failure"; exit 7' \
+    >/dev/null 2>&1; then
+    echo "错误：Gate Evidence 失败 Fixture 未透传退出码。" >&2
+    exit 1
+  fi
+  bash "$ROOT/scripts/quality/capture-evidence.sh" --gate harness-check \
+    "$evidence" -- bash -c 'echo "Harness Gate repaired"' >/dev/null
+  cp "$evidence" "$template"
+}
+
+write_gate_evidence_metadata_output() {
+  local evidence="$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+  local template="$FIXTURE_PARENT/gate-evidence-metadata-output.valid"
+  if [[ -f "$template" ]]; then
+    cp "$template" "$evidence"
+    return
+  fi
+  rm -f -- "$evidence"
+  bash "$ROOT/scripts/quality/capture-evidence.sh" --gate harness-check \
+    "$evidence" -- \
+    bash -c 'printf "%s\n" "Gate: command-output" "Attempt: command-output"' \
+    >/dev/null
+  cp "$evidence" "$template"
+}
+
+write_two_gate_evidence() {
+  local evidence="$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+  local template="$FIXTURE_PARENT/two-gate-evidence.valid"
+  if [[ -f "$template" ]]; then
+    cp "$template" "$evidence"
+    return
+  fi
+  rm -f -- "$evidence"
+  bash "$ROOT/scripts/quality/capture-evidence.sh" --gate alpha \
+    "$evidence" -- bash -c 'echo alpha' >/dev/null
+  bash "$ROOT/scripts/quality/capture-evidence.sh" --gate beta \
+    "$evidence" -- bash -c 'echo beta' >/dev/null
+  cp "$evidence" "$template"
+}
+
+write_legacy_bounded_evidence() {
+  local evidence="$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+  local template="$FIXTURE_PARENT/legacy-bounded-evidence.valid"
+  if [[ -f "$template" ]]; then
+    cp "$template" "$evidence"
+    return
+  fi
+  rm -f -- "$evidence"
+  bash "$ROOT/scripts/quality/capture-evidence.sh" \
+    "$evidence" -- bash -c 'echo legacy' >/dev/null
+  cp "$evidence" "$template"
+}
+
+write_legacy_metadata_output() {
+  local evidence="$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+  local template="$FIXTURE_PARENT/legacy-metadata-output.valid"
+  if [[ -f "$template" ]]; then
+    cp "$template" "$evidence"
+    return
+  fi
+  rm -f -- "$evidence"
+  bash "$ROOT/scripts/quality/capture-evidence.sh" \
+    "$evidence" -- \
+    bash -c 'printf "%s\n" "Gate: command-output" "Attempt: command-output"' \
+    >/dev/null
+  cp "$evidence" "$template"
+}
+
+write_line_boundary_evidence() {
+  local mode="$1"
+  local evidence="$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+  write_gate_evidence_latest
+  ruby -e '
+    path, mode = ARGV
+    template = File.binread(path).sub(/\n*\z/, "\n")
+    if mode == "record-601"
+      padding = 601 - template.lines.count
+      template.sub!("## Tool Versions\n", "## Tool Versions\n#{"\n" * padding}")
+      abort "unexpected record line overflow" unless template.lines.count == 601
+      File.binwrite(path, template)
+      exit
+    end
+    records = 8.times.map do |index|
+      record = template.sub(/^Gate: [^\n]+$/, "Gate: boundary-#{index + 1}")
+      target_lines = index == 7 ? 600 : 599
+      padding = target_lines - record.lines.count
+      abort "record is already over the boundary" if padding.negative?
+      record.sub("## Tool Versions\n", "## Tool Versions\n#{"\n" * padding}")
+    end
+    content = records.join("\n")
+    if mode == "file-4801"
+      content.sub!("## Tool Versions\n", "## Tool Versions\n\n")
+    end
+    expected = mode == "file-4801" ? 4_801 : 4_800
+    abort "unexpected file line boundary" unless content.lines.count == expected
+    File.binwrite(path, content)
+  ' "$evidence" "$mode"
+}
+
+replace_first_in_fixture_evidence() {
+  local before="$1"
+  local after="$2"
+  local evidence="$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+  ruby -e '
+    path, before, after = ARGV
+    content = File.binread(path)
+    abort "missing fixture mutation" unless content.sub!(before, after)
+    File.binwrite(path, content)
+  ' "$evidence" "$before" "$after"
 }
 
 write_valid_security_review() {
@@ -534,6 +731,13 @@ MARKDOWN
 }
 
 write_valid_task
+write_valid_done_task
+write_gate_evidence_latest
+write_gate_evidence_failure_success
+write_gate_evidence_metadata_output
+write_two_gate_evidence
+write_legacy_bounded_evidence
+write_legacy_metadata_output
 write_valid_done_task
 sync_adapters >/dev/null
 start_validator_server
@@ -606,13 +810,55 @@ if ! rg -F 'description = "Android engineer"' \
   exit 1
 fi
 
-for read_only_agent in reviewer security-reviewer; do
+for read_only_agent in \
+  code-reviewer harness-reviewer contract-reviewer security-reviewer; do
   if ! rg -F 'sandbox_mode = "read-only"' \
     "$FIXTURE_ROOT/.codex/agents/$read_only_agent.toml" >/dev/null; then
     echo "错误：Codex 只读 Reviewer 适配缺少 read-only sandbox：$read_only_agent。" >&2
     exit 1
   fi
 done
+
+for required_profile in code-reviewer harness-reviewer contract-reviewer; do
+  required_profile_source="$FIXTURE_ROOT/.claude/agents/$required_profile.md"
+  mv "$required_profile_source" "$required_profile_source.valid"
+  sync_adapters >/dev/null
+  if run_check >/dev/null 2>&1; then
+    echo "错误：Harness Check 未拒绝缺少普通 Review Profile：$required_profile。" >&2
+    exit 1
+  fi
+  mv "$required_profile_source.valid" "$required_profile_source"
+  sync_adapters >/dev/null
+done
+
+cat > "$FIXTURE_ROOT/.claude/agents/reviewer.md" <<'MARKDOWN'
+---
+name: reviewer
+description: Legacy reviewer
+tools: Read, Grep, Glob
+---
+Legacy reviewer.
+MARKDOWN
+sync_adapters >/dev/null
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝已废弃的通用 reviewer。" >&2
+  exit 1
+fi
+rm -f -- "$FIXTURE_ROOT/.claude/agents/reviewer.md"
+sync_adapters >/dev/null
+
+sed -i.bak 's/`code-reviewer`/`reviewer`/' \
+  "$FIXTURE_ROOT/.claude/commands/sample-command.md"
+rm -f -- "$FIXTURE_ROOT/.claude/commands/sample-command.md.bak"
+sync_adapters >/dev/null
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝 Command 引用已删除的 reviewer。" >&2
+  exit 1
+fi
+sed -i.bak 's/`reviewer`/`code-reviewer`/' \
+  "$FIXTURE_ROOT/.claude/commands/sample-command.md"
+rm -f -- "$FIXTURE_ROOT/.claude/commands/sample-command.md.bak"
+sync_adapters >/dev/null
 
 sed -i.bak 's/Bash, Grep, Glob/Bash, Grep, Glob, WebFetch/' \
   "$FIXTURE_ROOT/.claude/agents/android-engineer.md"
@@ -4384,24 +4630,28 @@ rm -f -- \
   "$FIXTURE_ROOT/media-capture.wire.valid" \
   "$FIXTURE_ROOT/media-capture.bridge.valid"
 
-security_agent_adapter="$FIXTURE_ROOT/.codex/agents/security-reviewer.toml"
-if ! rg -F 'sandbox_mode = "read-only"' "$security_agent_adapter" >/dev/null; then
-  echo "错误：Codex Security Reviewer 适配缺少 read-only sandbox。" >&2
-  exit 1
-fi
+for read_only_agent in \
+  code-reviewer harness-reviewer contract-reviewer security-reviewer; do
+  read_only_agent_source="$FIXTURE_ROOT/.claude/agents/$read_only_agent.md"
+  read_only_agent_adapter="$FIXTURE_ROOT/.codex/agents/$read_only_agent.toml"
+  if ! rg -F 'sandbox_mode = "read-only"' "$read_only_agent_adapter" >/dev/null; then
+    echo "错误：Codex Reviewer 适配缺少 read-only sandbox：$read_only_agent。" >&2
+    exit 1
+  fi
 
-sed -i.bak 's/tools: Read, Grep, Glob/tools: Read, Bash, Grep, Glob/' \
-  "$FIXTURE_ROOT/.claude/agents/security-reviewer.md"
-rm -f -- "$FIXTURE_ROOT/.claude/agents/security-reviewer.md.bak"
-sync_adapters >/dev/null
-if run_check >/dev/null 2>&1; then
-  echo "错误：Harness Check 未拒绝 Security Reviewer 的 Bash 权限。" >&2
-  exit 1
-fi
-sed -i.bak 's/tools: Read, Bash, Grep, Glob/tools: Read, Grep, Glob/' \
-  "$FIXTURE_ROOT/.claude/agents/security-reviewer.md"
-rm -f -- "$FIXTURE_ROOT/.claude/agents/security-reviewer.md.bak"
-sync_adapters >/dev/null
+  sed -i.bak 's/tools: Read, Grep, Glob/tools: Read, Bash, Grep, Glob/' \
+    "$read_only_agent_source"
+  rm -f -- "$read_only_agent_source.bak"
+  sync_adapters >/dev/null
+  if run_check >/dev/null 2>&1; then
+    echo "错误：Harness Check 未拒绝 Reviewer 的 Bash 权限：$read_only_agent。" >&2
+    exit 1
+  fi
+  sed -i.bak 's/tools: Read, Bash, Grep, Glob/tools: Read, Grep, Glob/' \
+    "$read_only_agent_source"
+  rm -f -- "$read_only_agent_source.bak"
+  sync_adapters >/dev/null
+done
 run_check >/dev/null
 
 write_task_with_security_review_value required
@@ -4819,6 +5069,170 @@ if run_check >/dev/null 2>&1; then
 fi
 write_valid_done_task
 
+write_gate_evidence_latest
+run_check >/dev/null
+
+write_gate_evidence_failure_success
+run_check >/dev/null
+
+write_gate_evidence_metadata_output
+run_check >/dev/null
+
+write_legacy_metadata_output
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝新任务使用 legacy bounded Evidence。" >&2
+  exit 1
+fi
+write_valid_done_task
+
+evidence_log="$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+sed -i.bak \
+  -e '/^Evidence format: bounded-v1$/d' \
+  -e '/^Gate:/d' \
+  -e '/^Attempt:/d' \
+  "$evidence_log"
+rm -f -- "$evidence_log.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝新任务删除 Gate Evidence metadata。" >&2
+  exit 1
+fi
+write_valid_done_task
+
+write_gate_evidence_latest
+mv "$evidence_log" "$evidence_log.valid"
+ln -s complete-task.log.valid "$evidence_log"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝 Evidence 符号链接文件。" >&2
+  exit 1
+fi
+rm -f -- "$evidence_log"
+mv "$evidence_log.valid" "$evidence_log"
+
+evidence_directory="$FIXTURE_ROOT/docs/reviews/test-evidence"
+mv "$evidence_directory" "$evidence_directory.valid"
+ln -s test-evidence.valid "$evidence_directory"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝 Evidence 符号链接目录。" >&2
+  exit 1
+fi
+rm -f -- "$evidence_directory"
+mv "$evidence_directory.valid" "$evidence_directory"
+
+write_line_boundary_evidence file-4800
+run_check >/dev/null
+
+write_line_boundary_evidence file-4801
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝超过 4800 行的 Evidence。" >&2
+  exit 1
+fi
+
+write_line_boundary_evidence record-601
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝超过 600 行的 Evidence 记录。" >&2
+  exit 1
+fi
+write_gate_evidence_failure_success
+
+replace_first_in_fixture_evidence 'Attempt: first-failure' 'Attempt: latest'
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝重复 latest 的 Gate Evidence。" >&2
+  exit 1
+fi
+write_gate_evidence_failure_success
+
+replace_first_in_fixture_evidence 'Attempt: latest' 'Attempt: first-failure'
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝多个 first-failure 的 Gate Evidence。" >&2
+  exit 1
+fi
+write_gate_evidence_failure_success
+
+replace_first_in_fixture_evidence 'Exit code: 7' 'Exit code: 0'
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝零退出 first-failure 的 Gate Evidence。" >&2
+  exit 1
+fi
+write_gate_evidence_failure_success
+
+ruby -e '
+  path = ARGV.fetch(0)
+  content = File.binread(path)
+  abort "missing tool versions boundary" unless
+    content.sub!("\n## Tool Versions\n", "\nExit code: 7\n\n## Tool Versions\n")
+  result = content.index("\n## Result\n\n")
+  actual = result && content.index("Exit code: 7", result)
+  abort "missing first-failure result" unless actual
+  content[actual, "Exit code: 7".length] = "Exit code: 0"
+  File.binwrite(path, content)
+' "$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 接受了 Result 前 metadata 遮蔽零退出 first-failure。" >&2
+  exit 1
+fi
+write_gate_evidence_latest
+
+replace_first_in_fixture_evidence 'Attempt: latest' 'Attempt: retry'
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝未知 Attempt 的 Gate Evidence。" >&2
+  exit 1
+fi
+write_gate_evidence_latest
+
+replace_first_in_fixture_evidence 'Gate: harness-check' 'Gate: Harness_Check'
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝非法 Gate ID。" >&2
+  exit 1
+fi
+write_gate_evidence_latest
+
+replace_first_in_fixture_evidence 'Gate: harness-check' 'Gate:harness-check'
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝缺少分隔空格的 Gate metadata。" >&2
+  exit 1
+fi
+write_gate_evidence_latest
+
+replace_first_in_fixture_evidence 'Gate: harness-check' $'Gate: harness-check\nGate: duplicate'
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝重复 Gate metadata。" >&2
+  exit 1
+fi
+
+gate_record="$FIXTURE_PARENT/gate-record.log"
+write_gate_evidence_latest
+cp "$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log" "$gate_record"
+write_legacy_bounded_evidence
+printf '\n' >> "$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+cat "$gate_record" >> "$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝 legacy/Gate 混合 Evidence。" >&2
+  exit 1
+fi
+
+write_two_gate_evidence
+ruby -e '
+  path = ARGV.fetch(0)
+  records = File.binread(path).split(/(?=^Evidence format: bounded-v1$)/).reject { |r| r.strip.empty? }
+  File.binwrite(path, [records[0], records[1], records[0]].map(&:rstrip).join("\n\n") + "\n")
+' "$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝非连续重复 Gate。" >&2
+  exit 1
+fi
+
+write_gate_evidence_failure_success
+ruby -e '
+  path = ARGV.fetch(0)
+  records = File.binread(path).split(/(?=^Evidence format: bounded-v1$)/).reject { |r| r.strip.empty? }
+  File.binwrite(path, [records[0], records[1], records[1]].map(&:rstrip).join("\n\n") + "\n")
+' "$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝同 Gate 超过两条记录。" >&2
+  exit 1
+fi
+write_valid_done_task
+
 sed -i.bak 's/blockedBy: \[\]/blockedBy: [sample-task]/' \
   "$FIXTURE_ROOT/docs/tasks/done/complete-task.md"
 rm -f -- "$FIXTURE_ROOT/docs/tasks/done/complete-task.md.bak"
@@ -4897,6 +5311,216 @@ for valid_scope in "${valid_scopes[@]}"; do
   fi
 done
 write_valid_task
+
+routed_review_scopes=(
+  'documentation|task-executor|[]|[documentation]|contract-reviewer'
+  'planning|task-executor|[]|[planning]|contract-reviewer'
+  'harness|task-executor|[]|[harness]|harness-reviewer'
+  'flutter|task-executor|[flutter]|[flutter]|code-reviewer'
+  'dart-client|task-executor|[flutter]|[dart-client]|code-reviewer'
+  'capability-contract|task-executor|[android, ios]|[capability-contract]|contract-reviewer'
+  'native|android-engineer|[android]|[native]|code-reviewer'
+  'bridge-adapter|ios-engineer|[ios]|[bridge-adapter]|code-reviewer'
+  'bridge-contract|bridge-engineer|[flutter, android]|[bridge-contract]|contract-reviewer'
+  'integration|bridge-engineer|[flutter, ios]|[integration]|code-reviewer'
+  'quality-gate|android-engineer|[android]|[quality-gate]|code-reviewer'
+  'harness-docs|task-executor|[]|[harness, documentation]|harness-reviewer'
+  'code-planning|task-executor|[flutter]|[flutter, planning]|code-reviewer'
+  'composite|task-executor|[flutter]|[flutter, quality-gate, capability-contract]|code-reviewer contract-reviewer'
+)
+for routed_scope in "${routed_review_scopes[@]}"; do
+  IFS='|' read -r \
+    routed_label routed_executor routed_platforms routed_work_kinds \
+    routed_profiles <<< "$routed_scope"
+  write_routed_done_task \
+    "$routed_executor" "$routed_platforms" "$routed_work_kinds" \
+    "$routed_profiles"
+  if ! run_check >/dev/null 2>&1; then
+    echo "错误：Harness Check 拒绝了合法 Review Profile 映射：${routed_label}。" >&2
+    exit 1
+  fi
+done
+
+write_routed_done_task \
+  task-executor '[flutter]' \
+  '[flutter, quality-gate, capability-contract]' \
+  'code-reviewer contract-reviewer'
+routed_review="$FIXTURE_ROOT/docs/reviews/execute-complete-task.md"
+
+sed -i.bak \
+  -e '/reviewFormat:/d' \
+  -e '/reviewProfiles:/d' \
+  "$routed_review"
+rm -f -- "$routed_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝带 workKinds 的归档任务使用 legacy Review。" >&2
+  exit 1
+fi
+write_routed_done_task \
+  task-executor '[flutter]' \
+  '[flutter, quality-gate, capability-contract]' \
+  'code-reviewer contract-reviewer'
+
+sed -i.bak '/reviewFormat:/d' "$routed_review"
+rm -f -- "$routed_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝缺少 reviewFormat 的 routed Review。" >&2
+  exit 1
+fi
+write_routed_done_task \
+  task-executor '[flutter]' \
+  '[flutter, quality-gate, capability-contract]' \
+  'code-reviewer contract-reviewer'
+
+sed -i.bak '/reviewProfiles:/d' "$routed_review"
+rm -f -- "$routed_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝缺少 reviewProfiles 的 routed Review。" >&2
+  exit 1
+fi
+write_routed_done_task \
+  task-executor '[flutter]' \
+  '[flutter, quality-gate, capability-contract]' \
+  'code-reviewer contract-reviewer'
+
+sed -i.bak \
+  's/reviewProfiles: \[code-reviewer, contract-reviewer\]/reviewProfiles: [contract-reviewer, code-reviewer]/' \
+  "$routed_review"
+rm -f -- "$routed_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝乱序的 reviewProfiles。" >&2
+  exit 1
+fi
+write_routed_done_task \
+  task-executor '[flutter]' \
+  '[flutter, quality-gate, capability-contract]' \
+  'code-reviewer contract-reviewer'
+
+sed -i.bak \
+  's/reviewProfiles: \[code-reviewer, contract-reviewer\]/reviewProfiles: [code-reviewer, code-reviewer, contract-reviewer]/' \
+  "$routed_review"
+rm -f -- "$routed_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝重复的 reviewProfiles。" >&2
+  exit 1
+fi
+write_routed_done_task \
+  task-executor '[flutter]' \
+  '[flutter, quality-gate, capability-contract]' \
+  'code-reviewer contract-reviewer'
+
+sed -i.bak \
+  's/reviewProfiles: \[code-reviewer, contract-reviewer\]/reviewProfiles: [code-reviewer]/' \
+  "$routed_review"
+rm -f -- "$routed_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝缺失的 Review Profile。" >&2
+  exit 1
+fi
+write_routed_done_task \
+  task-executor '[flutter]' \
+  '[flutter, quality-gate, capability-contract]' \
+  'code-reviewer contract-reviewer'
+
+write_routed_done_task \
+  task-executor '[]' '[harness]' \
+  'harness-reviewer contract-reviewer'
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝多余的 Review Profile。" >&2
+  exit 1
+fi
+write_routed_done_task \
+  task-executor '[flutter]' \
+  '[flutter, quality-gate, capability-contract]' \
+  'code-reviewer contract-reviewer'
+
+sed -i.bak \
+  's/reviewProfiles: \[code-reviewer, contract-reviewer\]/reviewProfiles: [code-reviewer, unknown-reviewer]/' \
+  "$routed_review"
+rm -f -- "$routed_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝未知的 Review Profile。" >&2
+  exit 1
+fi
+write_routed_done_task \
+  task-executor '[flutter]' \
+  '[flutter, quality-gate, capability-contract]' \
+  'code-reviewer contract-reviewer'
+
+sed -i.bak '/^## contract-reviewer/,$d' "$routed_review"
+rm -f -- "$routed_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝缺少 Profile 分节的 routed Review。" >&2
+  exit 1
+fi
+write_routed_done_task \
+  task-executor '[flutter]' \
+  '[flutter, quality-gate, capability-contract]' \
+  'code-reviewer contract-reviewer'
+
+cat >> "$routed_review" <<'MARKDOWN'
+
+## harness-reviewer
+
+No findings.
+MARKDOWN
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝未声明且缺少 ownerProfile 的 Reviewer 分节。" >&2
+  exit 1
+fi
+write_routed_done_task \
+  task-executor '[flutter]' \
+  '[flutter, quality-gate, capability-contract]' \
+  'code-reviewer contract-reviewer'
+
+sed -i.bak '/ownerProfile: contract-reviewer/d' "$routed_review"
+rm -f -- "$routed_review.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝 Profile 分节缺少 ownerProfile。" >&2
+  exit 1
+fi
+
+write_valid_done_task
+run_check >/dev/null
+
+legacy_snapshot_slug='test-evidence-sanitization'
+cp "$ROOT/docs/tasks/done/$legacy_snapshot_slug.md" \
+  "$FIXTURE_ROOT/docs/tasks/done/$legacy_snapshot_slug.md"
+cp "$ROOT/docs/reviews/execute-$legacy_snapshot_slug.md" \
+  "$FIXTURE_ROOT/docs/reviews/execute-$legacy_snapshot_slug.md"
+cp "$ROOT/docs/reviews/test-evidence/$legacy_snapshot_slug.log" \
+  "$FIXTURE_ROOT/docs/reviews/test-evidence/$legacy_snapshot_slug.log"
+if ! run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 拒绝了内容已冻结的 legacy Review 快照。" >&2
+  exit 1
+fi
+printf '\n' >> "$FIXTURE_ROOT/docs/tasks/done/$legacy_snapshot_slug.md"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝被篡改的 legacy Review 快照。" >&2
+  exit 1
+fi
+rm -f -- \
+  "$FIXTURE_ROOT/docs/tasks/done/$legacy_snapshot_slug.md" \
+  "$FIXTURE_ROOT/docs/reviews/execute-$legacy_snapshot_slug.md" \
+  "$FIXTURE_ROOT/docs/reviews/test-evidence/$legacy_snapshot_slug.log"
+run_check >/dev/null
+
+sed -i.bak \
+  -e '/platforms:/d' \
+  -e '/workKinds:/d' \
+  "$FIXTURE_ROOT/docs/tasks/done/complete-task.md"
+rm -f -- "$FIXTURE_ROOT/docs/tasks/done/complete-task.md.bak"
+sed -i.bak \
+  -e '/reviewFormat:/d' \
+  -e '/reviewProfiles:/d' \
+  "$FIXTURE_ROOT/docs/reviews/execute-complete-task.md"
+rm -f -- "$FIXTURE_ROOT/docs/reviews/execute-complete-task.md.bak"
+if run_check >/dev/null 2>&1; then
+  echo "错误：Harness Check 未拒绝无冻结快照的归档任务省略 scope 并使用 legacy Review。" >&2
+  exit 1
+fi
+write_valid_done_task
+run_check >/dev/null
 
 sed -i.bak '/platforms:/d' "$FIXTURE_ROOT/docs/tasks/sample-task.md"
 rm -f -- "$FIXTURE_ROOT/docs/tasks/sample-task.md.bak"
@@ -5367,13 +5991,18 @@ description: Sample command
 argument-hint: "<target>... [scope]"
 ---
 使用 `sample-agent`。
+使用 `code-reviewer`。
 MARKDOWN
 
-rm -f -- "$FIXTURE_ROOT/app/apps/demo/ios/Runner/Info.plist"
+host_info_plist="$FIXTURE_ROOT/app/apps/demo/ios/Runner/Info.plist"
+host_info_plist_valid="$FIXTURE_PARENT/Info.plist.valid"
+cp "$host_info_plist" "$host_info_plist_valid"
+rm -f -- "$host_info_plist"
 if run_check >/dev/null 2>&1; then
   echo "错误：Harness Check 未拒绝缺失平台宿主。" >&2
   exit 1
 fi
+mv "$host_info_plist_valid" "$host_info_plist"
 
 run_check_count="$(wc -l < "$RUN_CHECK_COUNT_FILE" | tr -d '[:space:]')"
 EXPECTED_INVENTORY="$ROOT/app/test/fixtures/harness_fixture_inventory.jsonl"
@@ -5384,7 +6013,7 @@ if ! cmp -s "$EXPECTED_INVENTORY" "$VALIDATOR_INVENTORY"; then
 fi
 stop_validator_server
 
-bash "$ROOT/scripts/quality/capture-evidence.sh" \
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate harness-check \
   "$FIXTURE_ROOT/docs/reviews/test-evidence/complete-task.log" -- \
   bash -c 'echo "Harness bounded evidence fixture passed"'
 run_dart_script tool/harness_check.dart --root "$FIXTURE_ROOT" >/dev/null

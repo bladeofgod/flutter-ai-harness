@@ -129,7 +129,7 @@ MethodChannel 和 EventChannel 必须遵守：
 
 命名约定：
 
-- Agent 用主体名词，例如 `architect`、`reviewer`、`task-executor`。
+- Agent 用主体名词，例如 `architect`、`code-reviewer`、`task-executor`。
 - Command 使用动宾结构，例如 `plan-tasks`、`review-changes`。
 - Skill 使用聚焦领域名，例如 `go-router`、`testing-strategy`。
 
@@ -147,6 +147,12 @@ MethodChannel 和 EventChannel 必须遵守：
 - `/review-batch`：按用户明确指定的任务和 diff 范围，只读审查跨任务影响。
 - `/fix-review-findings`：在用户明确要求后，修复已有 Review 报告中的问题并复审。
 - `/check-release`：执行发版前就绪检查。
+
+普通 Review 由任务完整 `workKinds` 确定性路由：Flutter/Dart Client/Native/Bridge Adapter/Integration/
+Quality Gate 使用 `code-reviewer`，Harness 使用 `harness-reviewer`，Capability/Wire Contract 使用
+`contract-reviewer`；只有未命中上述实质 Profile 的纯 `documentation`、`planning` 才使用
+`contract-reviewer`。结果按上述三个 Agent 的顺序去重，配套文档不额外增加 Profile。Security Review
+保持独立，只按任务标记或实际安全边界变化触发。
 
 ## Marionette
 
@@ -180,12 +186,14 @@ Figma 规划和实现必须通过本地 MCP 读取当前节点，不依赖截图
 - Task Executor 路由固定为：Dart/Flutter、文档、规划、Harness 和传输中立 Capability Contract
   使用 `task-executor`；Android/iOS 单平台 Native Module、Bridge Adapter 和平台门禁分别使用
   `android-engineer`、`ios-engineer`；结构化 Wire Contract 与多 Runtime 最终集成使用
-  `bridge-engineer`。多端需求在规划阶段拆卡，执行阶段只依据 frontmatter 选 Agent，Reviewer
-  负责核对声明范围与正文、diff 是否一致。
+  `bridge-engineer`。多端需求在规划阶段拆卡，执行阶段只依据 frontmatter 选 Agent；由 `workKinds`
+  选出的普通 Review Profile 负责核对声明范围与正文、diff 是否一致。
 - `docs/reviews/` 保存执行过程产生的 Review 报告和测试证据。新任务的入库证据只保存
   `bounded-v1` 摘要：shell-safe 命令、工具版本、退出码、稳定结果或首个失败根因、原始脱敏输出的
   行数/字节数与 SHA-256；单命令最多 64 KiB/600 行，整份日志最多 512 KiB/4800 行，截断必须带
-  显式 marker。完整输出先在临时目录脱敏，只由 CI 以固定 14 天的受限 Artifact 保留；本地没有 CI run
+  显式 marker。每个正式自动化 Gate 使用稳定的 canonical lowercase kebab-case `gate-id`；同一 Gate
+  只保留被后续尝试取代的首次失败与最新结果，不断累积的中间尝试不得进入仓库摘要。不同 Gate 按首次
+  出现顺序保留，人工、外部或未验证结论不伪装成 Gate Evidence。完整输出先在临时目录脱敏，只由 CI 以固定 14 天的受限 Artifact 保留；本地没有 CI run
   时只提交摘要，不伪造 Artifact URL、run ID 或上传结果。既有历史证据保持兼容，不删除或改写。
   用于任务归档的 Security Review 必须在所属任务归档前用实现文件清单与摘要绑定该任务的最终实现；
   归档后的 Review、Security Review 和 Evidence 作为不可变历史快照保留。常规 Harness 检查继续验证
@@ -193,6 +201,12 @@ Figma 规划和实现必须通过本地 MCP 读取当前节点，不依赖截图
   格式，但不把历史摘要与后来工作树内容重新比较。后续任务修改同一文件或修复历史问题时，必须创建
   新的活动任务、diff、Review、Evidence 和实现摘要，不得回写历史报告。直接审查代码片段等无文件输入
   时可以不绑定文件，但该结论不能替代任务门禁报告。
+- 新任务的普通 Review 仍聚合写入唯一的 `docs/reviews/execute-<task-slug>.md`，使用
+  `reviewFormat: routed-v1`，并声明与任务 `workKinds` 固定映射完全一致的有序 `reviewProfiles`。正文按
+  Profile 分节，每条发现标出 `ownerProfile`，聚合 P0/P1 是所有 Profile 当前未解决数量之和。首轮普通
+  Profile 与条件性 Security Review 绑定同一冻结候选且互不读取结论；运行环境支持时可以并行。修复轮只
+  重跑被实际改动影响的 Gate、普通 Profile 和安全维度，并在报告记录失效判断。既有归档报告缺少这些字段
+  时作为 legacy 历史格式继续兼容，不回写升级。
 - `docs/app-operator/specs/` 保存人工独立安排的 UI 行为 Spec 及同名静态 Audit；它们不随任务卡移动或归档。
 - `docs/app-operator/runs/` 保存人工执行 Spec 后按平台生成的结构化运行报告；失败截图和日志保存在同级 `evidence/` 并纳入脱敏门禁。
 - `app/docs/` 保存随 Demo 形成的应用架构和决策文档。
@@ -212,8 +226,20 @@ make spec-check
 make integration-test INTEGRATION_DEVICE=<device-id>
 make lint
 make harness-check
+make harness-test-focus HARNESS_FIXTURE_PATHS=docs/reviews/test-evidence
 make check
 ```
+
+Harness Fixture 分为聚焦验证和完整回归。实现或修复轮通过 `make harness-test-focus` 显式提供一个或多个
+`HARNESS_FIXTURE_CASES` 或 `HARNESS_FIXTURE_PATHS`，只执行受影响的已提交快照；选择器缺失、非法或无匹配
+时必须失败，不得空跑或自动退化为全量。聚焦执行仍对每个选中快照调用完整 Validator 并精确比较有序诊断。
+只有影响面无法可靠收窄时才在修复轮提前升级全量；最终准备归档的候选、CI、`make check` 和发版检查始终
+运行无过滤的 `make harness-test`。
+
+653 条参数化 catalog 是既有 Legacy Shell 场景的兼容快照。新增 Harness 规则默认在所属领域 Dart 测试中从
+明确合法 Fixture base 创建结构化 mutation；只有确实改变既有 Legacy 场景或执行完整性迁移时，才重新运行
+`scripts/quality/test-harness.sh` 并同步 inventory/catalog，不得仅为增加一条新回归测试而重采集全部快照，
+也不得手工编辑生成快照或 blob。
 
 Dart 改动：
 

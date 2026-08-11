@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FIXTURE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/flutter-ai-harness-evidence-test.XXXXXX")"
+export EVIDENCE_OUTPUT_ROOT="$FIXTURE_ROOT"
 cleanup() {
   rm -r -- "$FIXTURE_ROOT"
 }
@@ -54,6 +55,417 @@ if ! rg -q '^progress$' "$evidence" || ! rg -q '^complete$' "$evidence" ||
   echo "错误：证据采集器未规范化终端回车或行尾空格。" >&2
   exit 1
 fi
+
+capture_status=0
+capture_gate_attempt() {
+  local target="$1"
+  local gate_id="$2"
+  local counter="$3"
+  local marker="$4"
+  local exit_status="$5"
+  set +e
+  bash "$ROOT/scripts/quality/capture-evidence.sh" --gate "$gate_id" "$target" -- \
+    bash -c '
+      count=0
+      if [[ -f "$1" ]]; then count="$(< "$1")"; fi
+      printf "%s\n" "$((count + 1))" > "$1"
+      printf "%s\n" "$2"
+      exit "$3"
+    ' fixture "$counter" "$marker" "$exit_status"
+  capture_status=$?
+  set -e
+}
+
+expect_invalid_evidence() {
+  local target="$1"
+  local label="$2"
+  if bash "$ROOT/scripts/quality/evidence-lint.sh" "$target" >/dev/null 2>&1; then
+    echo "错误：evidence lint 未拒绝 $label。" >&2
+    exit 1
+  fi
+}
+
+replace_first() {
+  ruby -e '
+    source, target, before, after = ARGV
+    content = File.binread(source)
+    abort "missing mutation source" unless content.sub!(before, after)
+    File.binwrite(target, content)
+  ' "$1" "$2" "$3" "$4"
+}
+
+gate_success="$FIXTURE_ROOT/gate-success.log"
+gate_success_count="$FIXTURE_ROOT/gate-success.count"
+capture_gate_attempt "$gate_success" unit-test "$gate_success_count" success-one 0
+[[ "$capture_status" -eq 0 ]]
+capture_gate_attempt "$gate_success" unit-test "$gate_success_count" success-two 0
+[[ "$capture_status" -eq 0 ]]
+[[ "$(< "$gate_success_count")" -eq 2 ]]
+[[ "$(rg -c '^Gate: unit-test$' "$gate_success")" -eq 1 ]]
+rg -q '^Attempt: latest$' "$gate_success"
+rg -q 'success-two' "$gate_success"
+if rg -q 'success-one' "$gate_success"; then
+  echo "错误：成功后成功未替换同 Gate 的旧 latest。" >&2
+  exit 1
+fi
+
+metadata_output="$FIXTURE_ROOT/gate-metadata-output.log"
+metadata_output_count="$FIXTURE_ROOT/gate-metadata-output.count"
+capture_gate_attempt "$metadata_output" metadata-output "$metadata_output_count" \
+  $'Gate: command-output\nAttempt: command-output\nExit code: 91' 0
+[[ "$capture_status" -eq 0 ]]
+capture_gate_attempt "$metadata_output" metadata-output "$metadata_output_count" \
+  $'Gate: latest-output\nAttempt: latest-output\nExit code: 92' 0
+[[ "$capture_status" -eq 0 ]]
+[[ "$(< "$metadata_output_count")" -eq 2 ]]
+rg -q '^Gate: metadata-output$' "$metadata_output"
+rg -q '^Attempt: latest$' "$metadata_output"
+rg -q '^Gate: latest-output$' "$metadata_output"
+rg -q '^Attempt: latest-output$' "$metadata_output"
+rg -q '^Exit code: 92$' "$metadata_output"
+
+legacy_metadata_output="$FIXTURE_ROOT/legacy-metadata-output.log"
+bash "$ROOT/scripts/quality/capture-evidence.sh" "$legacy_metadata_output" -- \
+  bash -c 'printf "%s\n" "Gate: command-output" "Attempt: command-output"'
+bash "$ROOT/scripts/quality/evidence-lint.sh" "$legacy_metadata_output"
+bash "$ROOT/scripts/quality/capture-evidence.sh" --append "$legacy_metadata_output" -- \
+  bash -c 'printf "%s\n" "legacy-append-after-metadata-output"'
+[[ "$(rg -c '^## Command$' "$legacy_metadata_output")" -eq 2 ]]
+rg -q '^legacy-append-after-metadata-output$' "$legacy_metadata_output"
+
+legacy_gate_conversion_count="$FIXTURE_ROOT/legacy-gate-conversion.count"
+if bash "$ROOT/scripts/quality/capture-evidence.sh" --gate convert-legacy \
+  "$legacy_metadata_output" -- \
+  bash -c 'printf "executed\n" > "$1"' fixture "$legacy_gate_conversion_count"; then
+  echo "错误：--gate 接受了命令输出含 Gate metadata 的 legacy Evidence。" >&2
+  exit 1
+fi
+if [[ -e "$legacy_gate_conversion_count" ]]; then
+  echo "错误：legacy Evidence 转 Gate 的非法命令仍被执行。" >&2
+  exit 1
+fi
+
+new_task_root="$FIXTURE_ROOT/new-task-repository"
+mkdir -p \
+  "$new_task_root/docs/tasks" \
+  "$new_task_root/docs/reviews/test-evidence"
+printf '%s\n' \
+  '---' \
+  'executor: task-executor' \
+  'platforms: []' \
+  'workKinds: [harness]' \
+  'blockedBy: []' \
+  '---' \
+  '# New task' \
+  > "$new_task_root/docs/tasks/new-task.md"
+cp "$legacy_metadata_output" \
+  "$new_task_root/docs/reviews/test-evidence/new-task.log"
+if REPOSITORY_ROOT="$new_task_root" \
+  bash "$ROOT/scripts/quality/evidence-lint.sh" >/dev/null 2>&1; then
+  echo "错误：evidence lint 接受了新任务的 legacy Evidence。" >&2
+  exit 1
+fi
+cp "$gate_success" "$new_task_root/docs/reviews/test-evidence/new-task.log"
+REPOSITORY_ROOT="$new_task_root" \
+  bash "$ROOT/scripts/quality/evidence-lint.sh" >/dev/null
+
+gate_failure_success="$FIXTURE_ROOT/gate-failure-success.log"
+gate_failure_success_count="$FIXTURE_ROOT/gate-failure-success.count"
+capture_gate_attempt "$gate_failure_success" analyze "$gate_failure_success_count" first-root 7
+[[ "$capture_status" -eq 7 ]]
+[[ "$(rg -c '^Attempt: latest$' "$gate_failure_success")" -eq 1 ]]
+if rg -q '^Attempt: first-failure$' "$gate_failure_success"; then
+  echo "错误：尚未被取代的首次失败不应提前标记 first-failure。" >&2
+  exit 1
+fi
+capture_gate_attempt "$gate_failure_success" analyze "$gate_failure_success_count" repaired 0
+[[ "$capture_status" -eq 0 ]]
+[[ "$(< "$gate_failure_success_count")" -eq 2 ]]
+[[ "$(rg -c '^Gate: analyze$' "$gate_failure_success")" -eq 2 ]]
+[[ "$(rg -c '^Attempt: first-failure$' "$gate_failure_success")" -eq 1 ]]
+[[ "$(rg -c '^Attempt: latest$' "$gate_failure_success")" -eq 1 ]]
+rg -q 'first-root' "$gate_failure_success"
+rg -q 'repaired' "$gate_failure_success"
+
+result_shadow="$FIXTURE_ROOT/result-shadow.log"
+cp "$gate_failure_success" "$result_shadow"
+replace_first "$result_shadow" "$result_shadow" \
+  $'\n## Tool Versions\n' \
+  $'\nExit code: 7\n\n## Tool Versions\n'
+replace_first "$result_shadow" "$result_shadow" \
+  $'\n## Result\n\nExit code: 7\n' \
+  $'\n## Result\n\nExit code: 0\n'
+expect_invalid_evidence "$result_shadow" \
+  'Result 前 metadata 遮蔽零退出 first-failure'
+
+gate_three_attempts="$FIXTURE_ROOT/gate-three-attempts.log"
+gate_three_attempts_count="$FIXTURE_ROOT/gate-three-attempts.count"
+capture_gate_attempt "$gate_three_attempts" harness-test "$gate_three_attempts_count" original-failure 3
+[[ "$capture_status" -eq 3 ]]
+capture_gate_attempt "$gate_three_attempts" harness-test "$gate_three_attempts_count" intermediate-failure 4
+[[ "$capture_status" -eq 4 ]]
+capture_gate_attempt "$gate_three_attempts" harness-test "$gate_three_attempts_count" final-success 0
+[[ "$capture_status" -eq 0 ]]
+[[ "$(< "$gate_three_attempts_count")" -eq 3 ]]
+[[ "$(rg -c '^Gate: harness-test$' "$gate_three_attempts")" -eq 2 ]]
+rg -q 'original-failure' "$gate_three_attempts"
+rg -q 'final-success' "$gate_three_attempts"
+if rg -q 'intermediate-failure' "$gate_three_attempts"; then
+  echo "错误：中间失败不应保留在 Gate 摘要。" >&2
+  exit 1
+fi
+
+gate_success_failure="$FIXTURE_ROOT/gate-success-failure.log"
+gate_success_failure_count="$FIXTURE_ROOT/gate-success-failure.count"
+capture_gate_attempt "$gate_success_failure" lint "$gate_success_failure_count" initial-success 0
+[[ "$capture_status" -eq 0 ]]
+capture_gate_attempt "$gate_success_failure" lint "$gate_success_failure_count" later-failure 8
+[[ "$capture_status" -eq 8 ]]
+[[ "$(rg -c '^Gate: lint$' "$gate_success_failure")" -eq 1 ]]
+rg -q '^Attempt: latest$' "$gate_success_failure"
+rg -q 'later-failure' "$gate_success_failure"
+capture_gate_attempt "$gate_success_failure" lint "$gate_success_failure_count" recovered 0
+[[ "$capture_status" -eq 0 ]]
+[[ "$(< "$gate_success_failure_count")" -eq 3 ]]
+[[ "$(rg -c '^Gate: lint$' "$gate_success_failure")" -eq 2 ]]
+rg -q 'later-failure' "$gate_success_failure"
+rg -q 'recovered' "$gate_success_failure"
+
+two_gates="$FIXTURE_ROOT/two-gates.log"
+two_gates_count="$FIXTURE_ROOT/two-gates.count"
+capture_gate_attempt "$two_gates" alpha "$two_gates_count" alpha-one 0
+[[ "$capture_status" -eq 0 ]]
+capture_gate_attempt "$two_gates" beta "$two_gates_count" beta-one 0
+[[ "$capture_status" -eq 0 ]]
+beta_before="$(ruby -e '
+  records = File.binread(ARGV.fetch(0)).split(/(?=^Evidence format: bounded-v1$)/)
+  print records.find { |record| record.match?(/^Gate: beta$/) }
+' "$two_gates")"
+capture_gate_attempt "$two_gates" alpha "$two_gates_count" alpha-two 0
+[[ "$capture_status" -eq 0 ]]
+[[ "$(< "$two_gates_count")" -eq 3 ]]
+alpha_line="$(rg -n '^Gate: alpha$' "$two_gates" | head -n 1 | cut -d: -f1)"
+beta_line="$(rg -n '^Gate: beta$' "$two_gates" | head -n 1 | cut -d: -f1)"
+[[ "$alpha_line" -lt "$beta_line" ]]
+beta_after="$(ruby -e '
+  records = File.binread(ARGV.fetch(0)).split(/(?=^Evidence format: bounded-v1$)/)
+  print records.find { |record| record.match?(/^Gate: beta$/) }
+' "$two_gates")"
+[[ "$beta_before" == "$beta_after" ]]
+
+gate_artifact="$FIXTURE_ROOT/gate-artifact.log"
+gate_artifact_summary="$FIXTURE_ROOT/gate-artifact-summary.log"
+set +e
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate artifact-test \
+  --artifact "$gate_artifact" "$gate_artifact_summary" -- \
+  bash -c 'echo artifact-failure; exit 6'
+artifact_failure_status=$?
+set -e
+[[ "$artifact_failure_status" -eq 6 ]]
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate artifact-test \
+  --artifact "$gate_artifact" "$gate_artifact_summary" -- \
+  bash -c 'echo artifact-success'
+[[ "$(rg -c '^Evidence artifact format: redacted-full-v1$' "$gate_artifact")" -eq 2 ]]
+rg -q 'artifact-failure' "$gate_artifact"
+rg -q 'artifact-success' "$gate_artifact"
+
+for invalid_gate in '' Bad '-leading' 'trailing-' 'two--hyphens' 'under_score'; do
+  side_effect="$FIXTURE_ROOT/invalid-${invalid_gate//[^a-zA-Z0-9]/x}.ran"
+  set +e
+  bash "$ROOT/scripts/quality/capture-evidence.sh" --gate "$invalid_gate" \
+    "$FIXTURE_ROOT/invalid-gate.log" -- bash -c 'touch "$1"' fixture "$side_effect" \
+    >/dev/null 2>&1
+  usage_status=$?
+  set -e
+  if [[ "$usage_status" -ne 64 || -e "$side_effect" ]]; then
+    echo "错误：非法 Gate ID 未在命令执行前以 usage error 失败：$invalid_gate" >&2
+    exit 1
+  fi
+done
+
+set +e
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate >/dev/null 2>&1
+missing_gate_status=$?
+set -e
+[[ "$missing_gate_status" -eq 64 ]]
+
+side_effect="$FIXTURE_ROOT/duplicate-gate.ran"
+set +e
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate valid --gate duplicate \
+  "$FIXTURE_ROOT/duplicate-gate.log" -- bash -c 'touch "$1"' fixture "$side_effect" \
+  >/dev/null 2>&1
+duplicate_gate_status=$?
+set -e
+[[ "$duplicate_gate_status" -eq 64 && ! -e "$side_effect" ]]
+
+side_effect="$FIXTURE_ROOT/gate-append-conflict.ran"
+set +e
+bash "$ROOT/scripts/quality/capture-evidence.sh" --append --gate valid \
+  "$FIXTURE_ROOT/gate-append-conflict.log" -- bash -c 'touch "$1"' fixture "$side_effect" \
+  >/dev/null 2>&1
+gate_append_status=$?
+set -e
+[[ "$gate_append_status" -eq 64 && ! -e "$side_effect" ]]
+
+side_effect="$FIXTURE_ROOT/legacy-conversion.ran"
+set +e
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate valid "$evidence" -- \
+  bash -c 'touch "$1"' fixture "$side_effect" >/dev/null 2>&1
+legacy_conversion_status=$?
+set -e
+[[ "$legacy_conversion_status" -eq 64 && ! -e "$side_effect" ]]
+
+side_effect="$FIXTURE_ROOT/gate-append.ran"
+set +e
+bash "$ROOT/scripts/quality/capture-evidence.sh" --append "$gate_success" -- \
+  bash -c 'touch "$1"' fixture "$side_effect" >/dev/null 2>&1
+gate_append_existing_status=$?
+set -e
+[[ "$gate_append_existing_status" -eq 64 && ! -e "$side_effect" ]]
+
+canonical_side_effect="$FIXTURE_ROOT/noncanonical-gate.ran"
+set +e
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate valid \
+  "$ROOT/noncanonical-gate-evidence.log" -- \
+  bash -c 'touch "$1"' fixture "$canonical_side_effect" >/dev/null 2>&1
+noncanonical_gate_status=$?
+set -e
+[[ "$noncanonical_gate_status" -eq 64 && ! -e "$canonical_side_effect" ]]
+[[ ! -e "$ROOT/noncanonical-gate-evidence.log" ]]
+
+path_side_effect="$FIXTURE_ROOT/unsafe-path.ran"
+printf '%s\n' 'existing target' > "$FIXTURE_ROOT/symlink-target.log"
+ln -s symlink-target.log "$FIXTURE_ROOT/symlink-output.log"
+set +e
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate valid \
+  "$FIXTURE_ROOT/symlink-output.log" -- \
+  bash -c 'touch "$1"' fixture "$path_side_effect" >/dev/null 2>&1
+symlink_output_status=$?
+set -e
+[[ "$symlink_output_status" -eq 64 && ! -e "$path_side_effect" ]]
+
+mkdir -p "$FIXTURE_ROOT/real-parent"
+ln -s real-parent "$FIXTURE_ROOT/linked-parent"
+set +e
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate valid \
+  "$FIXTURE_ROOT/linked-parent/evidence.log" -- \
+  bash -c 'touch "$1"' fixture "$path_side_effect" >/dev/null 2>&1
+symlink_parent_status=$?
+set -e
+[[ "$symlink_parent_status" -eq 64 && ! -e "$path_side_effect" ]]
+
+ln -s symlink-target.log "$FIXTURE_ROOT/symlink-artifact.log"
+set +e
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate valid \
+  --artifact "$FIXTURE_ROOT/symlink-artifact.log" \
+  "$FIXTURE_ROOT/safe-summary.log" -- \
+  bash -c 'touch "$1"' fixture "$path_side_effect" >/dev/null 2>&1
+symlink_artifact_status=$?
+set -e
+[[ "$symlink_artifact_status" -eq 64 && ! -e "$path_side_effect" ]]
+
+mkfifo "$FIXTURE_ROOT/fifo-output.log"
+set +e
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate valid \
+  "$FIXTURE_ROOT/fifo-output.log" -- \
+  bash -c 'touch "$1"' fixture "$path_side_effect" >/dev/null 2>&1
+fifo_output_status=$?
+set -e
+[[ "$fifo_output_status" -eq 64 && ! -e "$path_side_effect" ]]
+rm -f -- "$FIXTURE_ROOT/fifo-output.log"
+
+mutation="$FIXTURE_ROOT/mutation.log"
+replace_first "$gate_failure_success" "$mutation" 'Attempt: first-failure' 'Attempt: latest'
+expect_invalid_evidence "$mutation" '重复 latest'
+replace_first "$gate_failure_success" "$mutation" 'Attempt: latest' 'Attempt: first-failure'
+expect_invalid_evidence "$mutation" '多个 first-failure'
+replace_first "$gate_failure_success" "$mutation" 'Exit code: 7' 'Exit code: 0'
+expect_invalid_evidence "$mutation" '零退出 first-failure'
+replace_first "$gate_success" "$mutation" 'Attempt: latest' 'Attempt: retry'
+expect_invalid_evidence "$mutation" '未知 Attempt'
+replace_first "$gate_success" "$mutation" 'Gate: unit-test' 'Gate: Unit_Test'
+expect_invalid_evidence "$mutation" '非法 Gate ID'
+replace_first "$gate_success" "$mutation" 'Gate: unit-test' 'Gate:unit-test'
+expect_invalid_evidence "$mutation" '缺少分隔空格的 Gate metadata'
+ruby -e '
+  content = File.binread(ARGV.fetch(0))
+  content.sub!(/^Gate: unit-test$/, "Gate: unit-test\nGate: duplicate")
+  File.binwrite(ARGV.fetch(1), content)
+' "$gate_success" "$mutation"
+expect_invalid_evidence "$mutation" '重复 Gate metadata'
+
+mixed="$FIXTURE_ROOT/mixed-evidence.log"
+cp "$gate_success" "$mixed"
+printf '\n' >> "$mixed"
+cat "$evidence" >> "$mixed"
+expect_invalid_evidence "$mixed" 'legacy/Gate 混用'
+
+ruby -e '
+  records = File.binread(ARGV.fetch(0)).split(/(?=^Evidence format: bounded-v1$)/).reject { |r| r.strip.empty? }
+  File.binwrite(ARGV.fetch(1), [records[0], records[1], records[0]].map(&:rstrip).join("\n\n") + "\n")
+' "$two_gates" "$mutation"
+expect_invalid_evidence "$mutation" '非连续重复 Gate'
+ruby -e '
+  records = File.binread(ARGV.fetch(0)).split(/(?=^Evidence format: bounded-v1$)/).reject { |r| r.strip.empty? }
+  File.binwrite(ARGV.fetch(1), [records[0], records[1], records[1]].map(&:rstrip).join("\n\n") + "\n")
+' "$gate_failure_success" "$mutation"
+expect_invalid_evidence "$mutation" '超过两条 Gate 记录'
+ruby -e '
+  content = File.binread(ARGV.fetch(0))
+  content.sub!("## Command", ("x" * 70_000) + "\n## Command")
+  File.binwrite(ARGV.fetch(1), content)
+' "$gate_success" "$mutation"
+expect_invalid_evidence "$mutation" '超过单记录上限'
+ruby -e 'File.binwrite(ARGV.fetch(1), File.binread(ARGV.fetch(0)) * 5_000)' \
+  "$gate_success" "$mutation"
+expect_invalid_evidence "$mutation" '超过整文件上限'
+
+line_limit="$FIXTURE_ROOT/line-limit.log"
+ruby -e '
+  source, target = ARGV
+  template = File.binread(source).sub(/\n*\z/, "\n")
+  records = 8.times.map do |index|
+    record = template.sub(/^Gate: [^\n]+$/, "Gate: boundary-#{index + 1}")
+    target_lines = index == 7 ? 600 : 599
+    padding = target_lines - record.lines.count
+    abort "record is already over the boundary" if padding.negative?
+    record.sub("## Tool Versions\n", "## Tool Versions\n#{"\n" * padding}")
+  end
+  content = records.join("\n")
+  abort "unexpected file line boundary" unless content.lines.count == 4_800
+  File.binwrite(target, content)
+' "$gate_success" "$line_limit"
+bash "$ROOT/scripts/quality/evidence-lint.sh" "$line_limit"
+ruby -e '
+  content = File.binread(ARGV.fetch(0))
+  content.sub!("## Tool Versions\n", "## Tool Versions\n\n")
+  abort "unexpected file line overflow" unless content.lines.count == 4_801
+  File.binwrite(ARGV.fetch(1), content)
+' "$line_limit" "$mutation"
+expect_invalid_evidence "$mutation" '超过 4800 行整文件边界'
+ruby -e '
+  source, target = ARGV
+  content = File.binread(source).split(/(?=^Evidence format: bounded-v1$)/).first
+  padding = 601 - content.lines.count
+  content.sub!("## Tool Versions\n", "## Tool Versions\n#{"\n" * padding}")
+  abort "unexpected record line overflow" unless content.lines.count == 601
+  File.binwrite(target, content)
+' "$gate_success" "$mutation"
+expect_invalid_evidence "$mutation" '超过 600 行单记录边界'
+
+atomic_existing="$FIXTURE_ROOT/atomic-existing.log"
+atomic_temp="$FIXTURE_ROOT/atomic-update.tmp"
+bad_record="$FIXTURE_ROOT/bad-record.log"
+cp "$gate_success" "$atomic_existing"
+printf '%s\n' 'not a Gate record' > "$bad_record"
+atomic_before="$(shasum -a 256 "$atomic_existing" | awk '{print $1}')"
+if ruby "$ROOT/scripts/quality/update-gate-evidence.rb" \
+  "$atomic_existing" "$bad_record" "$atomic_temp" >/dev/null 2>&1; then
+  echo "错误：Gate Evidence 更新器接受了损坏的新记录。" >&2
+  exit 1
+fi
+atomic_after="$(shasum -a 256 "$atomic_existing" | awk '{print $1}')"
+[[ "$atomic_before" == "$atomic_after" ]]
 
 if bash "$ROOT/scripts/quality/capture-evidence.sh" "$FIXTURE_ROOT/failure.log" -- \
   bash -c 'exit 7'; then
@@ -120,6 +532,34 @@ if REPOSITORY_ROOT="$FIXTURE_ROOT" \
   echo "错误：evidence lint 未扫描 App Operator 产物。" >&2
   exit 1
 fi
+
+lint_repository="$FIXTURE_ROOT/lint-repository"
+lint_evidence="$lint_repository/docs/reviews/test-evidence"
+mkdir -p "$lint_evidence"
+cp "$gate_success" "$lint_evidence/valid-target"
+ln -s valid-target "$lint_evidence/linked.log"
+if REPOSITORY_ROOT="$lint_repository" EVIDENCE_OUTPUT_ROOT="$lint_repository" \
+  bash "$ROOT/scripts/quality/evidence-lint.sh" >/dev/null 2>&1; then
+  echo "错误：evidence lint 未拒绝 Evidence 符号链接文件。" >&2
+  exit 1
+fi
+rm -f -- "$lint_evidence/linked.log"
+mkfifo "$lint_evidence/special.log"
+if REPOSITORY_ROOT="$lint_repository" EVIDENCE_OUTPUT_ROOT="$lint_repository" \
+  bash "$ROOT/scripts/quality/evidence-lint.sh" >/dev/null 2>&1; then
+  echo "错误：evidence lint 未拒绝 Evidence 特殊节点。" >&2
+  exit 1
+fi
+rm -f -- "$lint_evidence/special.log"
+mv "$lint_evidence" "$lint_evidence.valid"
+ln -s test-evidence.valid "$lint_evidence"
+if REPOSITORY_ROOT="$lint_repository" EVIDENCE_OUTPUT_ROOT="$lint_repository" \
+  bash "$ROOT/scripts/quality/evidence-lint.sh" >/dev/null 2>&1; then
+  echo "错误：evidence lint 未拒绝 Evidence 符号链接目录。" >&2
+  exit 1
+fi
+rm -f -- "$lint_evidence"
+mv "$lint_evidence.valid" "$lint_evidence"
 
 ruby "$ROOT/scripts/quality/validate-evidence-workflow.rb" "$ROOT/.github/workflows/ci.yml"
 for mutation in always retention action missing; do

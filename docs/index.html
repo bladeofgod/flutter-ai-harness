@@ -325,12 +325,28 @@
                 <div class="role-boundary">Routes platform implementation to the matching native Engineer.</div>
               </div>
               <div class="role">
-                <div class="role-kind">Correctness</div>
+                <div class="role-kind">Application correctness</div>
                 <div>
-                  <h3>Reviewer</h3>
-                  <p>Checks behavior, architecture, lifecycle, contracts, and test gaps.</p>
+                  <h3>Code Reviewer</h3>
+                  <p>Checks Flutter, native, adapter, integration, lifecycle, and test behavior.</p>
                 </div>
-                <div class="role-boundary">Read-only on the first review pass.</div>
+                <div class="role-boundary">Selected from task workKinds; read-only.</div>
+              </div>
+              <div class="role">
+                <div class="role-kind">Engineering system</div>
+                <div>
+                  <h3>Harness Reviewer</h3>
+                  <p>Checks workflows, roles, validators, fixtures, evidence, adapters, and archival semantics.</p>
+                </div>
+                <div class="role-boundary">Does not review application behavior.</div>
+              </div>
+              <div class="role">
+                <div class="role-kind">Contracts and plans</div>
+                <div>
+                  <h3>Contract Reviewer</h3>
+                  <p>Checks Capability/Wire compatibility, source authority, consumer impact, and executable plans.</p>
+                </div>
+                <div class="role-boundary">Standalone documentation routes here; supporting docs do not add a profile.</div>
               </div>
               <div class="role">
                 <div class="role-kind">Security</div>
@@ -454,15 +470,15 @@
               <div class="timeline-item">
                 <h3>Review independently</h3>
                 <p>
-                  The general Reviewer always checks correctness. Security Review
-                  joins only when the task or actual diff changes a trust boundary.
+                  workKinds routes the task to Code, Harness, or Contract Reviewers.
+                  Security Review joins only when a trust boundary changes.
                 </p>
               </div>
               <div class="timeline-item">
                 <h3>Fix and re-review</h3>
                 <p>
-                  P0 and P1 findings block completion. Fixes return to the originating
-                  Reviewer, and cross-cutting fixes trigger both review dimensions.
+                  P0 and P1 findings are repaired as one batch. Only affected gates,
+                  originating profiles, and invalidated review dimensions rerun.
                 </p>
               </div>
               <div class="timeline-item">
@@ -514,7 +530,7 @@
               <div class="column-panel">
                 <h3>Agentic judgment</h3>
                 <p>
-                  The Reviewer must show the attacker-controlled entry, affected
+                  The Security Reviewer must show the attacker-controlled entry, affected
                   asset, path to a dangerous operation, concrete evidence, and a fix.
                 </p>
               </div>

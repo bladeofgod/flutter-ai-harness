@@ -314,12 +314,28 @@
                 <div class="role-boundary">平台内部实现必须路由给对应原生 Engineer。</div>
               </div>
               <div class="role">
-                <div class="role-kind">正确性</div>
+                <div class="role-kind">应用正确性</div>
                 <div>
-                  <h3>Reviewer</h3>
-                  <p>检查行为、架构、生命周期、契约漂移和测试缺口。</p>
+                  <h3>Code Reviewer</h3>
+                  <p>检查 Flutter、原生、Adapter、集成、生命周期和测试行为。</p>
                 </div>
-                <div class="role-boundary">首轮审查只读，不修改实现。</div>
+                <div class="role-boundary">由任务 workKinds 选择，全程只读。</div>
+              </div>
+              <div class="role">
+                <div class="role-kind">工程制度</div>
+                <div>
+                  <h3>Harness Reviewer</h3>
+                  <p>检查工作流、角色、Validator、Fixture、Evidence、Adapter 与归档语义。</p>
+                </div>
+                <div class="role-boundary">不审查应用业务行为。</div>
+              </div>
+              <div class="role">
+                <div class="role-kind">契约与规划</div>
+                <div>
+                  <h3>Contract Reviewer</h3>
+                  <p>检查 Capability/Wire 兼容性、事实来源、消费者影响和计划可执行性。</p>
+                </div>
+                <div class="role-boundary">独立文档路由到这里；配套文档不额外增加 Profile。</div>
               </div>
               <div class="role">
                 <div class="role-kind">安全性</div>
@@ -439,15 +455,15 @@
               <div class="timeline-item">
                 <h3>独立审查</h3>
                 <p>
-                  普通 Reviewer 始终检查正确性；只有任务或实际 diff 改变安全边界时，
-                  Security Review 才加入流程。
+                  workKinds 将任务路由给 Code、Harness 或 Contract Reviewer；只有任务或
+                  实际 diff 改变安全边界时，Security Review 才加入流程。
                 </p>
               </div>
               <div class="timeline-item">
                 <h3>修复与复审</h3>
                 <p>
-                  P0、P1 阻断任务完成。修复返回原 Reviewer，跨维度修改会同时触发
-                  普通与安全复审。
+                  P0、P1 集中成一个修复批次；只重跑受影响 Gate、问题所属 Profile
+                  以及被实际改动使其失效的审查维度。
                 </p>
               </div>
               <div class="timeline-item">

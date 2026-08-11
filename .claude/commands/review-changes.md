@@ -3,16 +3,22 @@ description: 只读审查当前改动并输出问题报告，不修改实现
 argument-hint: "[作用域或分支名]"
 ---
 
-对当前改动执行只读 Review。调用工作流可以在启动 `reviewer` 前运行非破坏性验证，并把命令、
-退出码和未经结论加工的原始证据交给 Reviewer；Reviewer 自身只读取文件、diff 和已有证据，
+对当前改动执行只读 Review。调用工作流可以在启动普通 Review Profile 前运行非破坏性验证，并把命令、
+退出码和未经结论加工的原始证据交给对应 Reviewer；Reviewer 自身只读取文件、diff 和已有证据，
 不运行命令。调用工作流可以写 Review 报告，但不得修改实现、测试、配置或依赖。
 
 ## 首轮审查
 
-使用 `reviewer`。根据用户请求、任务卡或分支确定目标 diff，并保护无关工作树改动。
+任务模式读取活动任务完整 `workKinds`，按 `/execute-tasks` 的固定映射选择一个或多个
+`code-reviewer`、`harness-reviewer`、`contract-reviewer`。独立 scope 没有任务卡时，调用方必须提供
+明确 `workKinds`，或提供足以唯一确定普通 Profile 且不存在歧义的范围；否则停止，不根据文件扩展名猜测。
+根据用户请求、任务卡或分支确定目标 diff，并保护无关工作树改动。多个 Profile 绑定同一冻结候选，彼此
+不得读取结论；支持时并行运行，不支持时顺序运行。
 
 写报告前先解析 scope。任务 Review 只接受 canonical 活动任务，并写入固定的
-`docs/reviews/execute-<task-slug>.md`；任务已经位于 `docs/tasks/done/` 时停止，不得覆盖或追加归档报告。
+`docs/reviews/execute-<task-slug>.md`；报告使用 `reviewFormat: routed-v1`，声明与映射相同的有序
+`reviewProfiles`，正文按 Profile 分节且每条发现带 `ownerProfile`，聚合 `p0`、`p1` 是所有 Profile 当前
+未解决数量之和。任务已经位于 `docs/tasks/done/` 时停止，不得覆盖或追加归档报告。
 独立 scope 必须是 canonical lowercase kebab-case，且不得等于活动或归档任务的 `execute-<slug>`、
 `security-<slug>` 报告名，也不得覆盖既有任务报告。检查通过后写入 `docs/reviews/<scope>.md`，按严重级别排序：
 
