@@ -1,8 +1,8 @@
 ---
 task: compact-repair-evidence-attempts
-status: failed
+status: passed
 p0: 0
-p1: 1
+p1: 0
 reviewFormat: routed-v1
 reviewProfiles:
   - harness-reviewer
@@ -14,13 +14,11 @@ reviewProfiles:
 
 ownerProfile: harness-reviewer
 
-### 未关闭发现
+### 最终结论
 
-- P1：`scripts/quality/update-gate-evidence.rb` 仍从记录开头查找首个 `## Result`，没有像 Ruby lint 与
-  Dart Validator 一样先锚定 `## Tool Versions` 后的结构化 Result 区。旧 `latest` 在该边界前含伪
-  Result 时，真实失败可能不被提升为 `first-failure`；目标命令执行期间改写 live Evidence 也会使更新器
-  读取不同于执行前已验证的内容。修复应统一 Result 解析，并让更新器读取执行前冻结的旧 Evidence
-  snapshot；同时补覆盖更新路径的遮蔽 Fixture。
+P0、P1、P2 均为 0。Gate Evidence 更新器与 lint、Dart Validator 使用相同的结构化 Result 边界；目标命令
+执行前的 Evidence 以只读文件描述符冻结并立即 unlink，目标命令结束后才创建更新临时文件。命令无法通过
+live Evidence、伪 Result 或枚举同目录隐藏临时文件丢弃首次失败根因。
 
 ### 修复轮记录
 
@@ -32,12 +30,20 @@ ownerProfile: harness-reviewer
   metadata 限定到结构化 Result 区且要求唯一。
 - 第三轮复审后仍有上述一项 P1。已达到 `execute-tasks` 的三轮自动修复上限，等待人工决定是否授权额外
   修复轮。
+- 用户授权的额外修复轮统一了更新器 Result 解析，并让更新器读取执行前快照；测试覆盖伪 Result 与命令期
+  live Evidence 改写。Security 复审进一步发现路径可见的 snapshot/update temp 仍可被目标命令枚举，
+  随后改为只读 FD、立即 unlink snapshot，并延后创建 update temp。
+- 最终安全加固把隐藏临时文件回归改为独立 side-effect marker，避免后续更新覆盖攻击痕迹。Harness Review
+  与 Security Review 最终均确认 P0、P1、P2 为 0。
 
 ### 验证
 
-`make format`、`make analyze`、`make evidence-test`、`make harness-test`、真实 653 次 Shell Fixture、
-`make harness-check`、`make evidence-lint`、`make lint` 和 `git diff --check` 的最新 Gate 均通过，详见
-`docs/reviews/test-evidence/compact-repair-evidence-attempts.log`。
+本轮实际重跑的语法检查、`make evidence-test`、34 条聚焦 Harness Fixture、`make harness-check`、
+`make evidence-lint`、`make lint`、`git diff --check` 与最终 `make harness-test` 均通过。此前候选的
+`make format`、`make analyze`、Codex Adapter 及真实 Shell Fixture Gate 未被本轮 Shell/Ruby 聚焦修复失效，
+没有重新采集 Legacy catalog。完整记录见 `docs/reviews/test-evidence/compact-repair-evidence-attempts.log`。
+
+最终候选的无过滤 `make harness-test` 共运行 653 条 Fixture、1334 个测试，75.68 秒通过。
 
 `make check` 仍被本任务范围外的 Media Capture golden 摘要漂移阻断；范围隔离 Gate 确认对应测试、golden、
 Android 与 iOS 目录未被本任务修改，早期归档 Review 也记录了同一基线失败。一次真实 Shell Fixture 还曾因

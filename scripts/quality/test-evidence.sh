@@ -187,6 +187,66 @@ capture_gate_attempt "$gate_failure_success" analyze "$gate_failure_success_coun
 rg -q 'first-root' "$gate_failure_success"
 rg -q 'repaired' "$gate_failure_success"
 
+shadowed_update="$FIXTURE_ROOT/shadowed-update.log"
+shadowed_update_count="$FIXTURE_ROOT/shadowed-update.count"
+capture_gate_attempt "$shadowed_update" shadowed-result \
+  "$shadowed_update_count" shadowed-root 7
+[[ "$capture_status" -eq 7 ]]
+replace_first "$shadowed_update" "$shadowed_update" \
+  $'\n## Tool Versions\n' \
+  $'\n## Result\n\nExit code: 0\n\n## Tool Versions\n'
+bash "$ROOT/scripts/quality/evidence-lint.sh" "$shadowed_update"
+capture_gate_attempt "$shadowed_update" shadowed-result \
+  "$shadowed_update_count" shadowed-repaired 0
+[[ "$capture_status" -eq 0 ]]
+[[ "$(rg -c '^Attempt: first-failure$' "$shadowed_update")" -eq 1 ]]
+rg -q 'shadowed-root' "$shadowed_update"
+rg -q 'shadowed-repaired' "$shadowed_update"
+
+snapshot_update="$FIXTURE_ROOT/snapshot-update.log"
+snapshot_update_count="$FIXTURE_ROOT/snapshot-update.count"
+capture_gate_attempt "$snapshot_update" frozen-input \
+  "$snapshot_update_count" snapshot-root 9
+[[ "$capture_status" -eq 9 ]]
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate frozen-input \
+  "$snapshot_update" -- bash -c '
+    printf "%s%s\n" "command-time " "rewrite" > "$1"
+    printf "snapshot-repaired\n"
+  ' fixture "$snapshot_update"
+[[ "$(rg -c '^Attempt: first-failure$' "$snapshot_update")" -eq 1 ]]
+rg -q 'snapshot-root' "$snapshot_update"
+rg -q 'snapshot-repaired' "$snapshot_update"
+if rg -q 'command-time rewrite' "$snapshot_update"; then
+  echo "错误：命令期 live Evidence 改写进入了冻结更新结果。" >&2
+  exit 1
+fi
+
+hidden_snapshot_update="$FIXTURE_ROOT/hidden-snapshot-update.log"
+hidden_snapshot_count="$FIXTURE_ROOT/hidden-snapshot-update.count"
+hidden_temp_seen="$FIXTURE_ROOT/hidden-temp-seen"
+capture_gate_attempt "$hidden_snapshot_update" hidden-snapshot \
+  "$hidden_snapshot_count" hidden-snapshot-root 11
+[[ "$capture_status" -eq 11 ]]
+bash "$ROOT/scripts/quality/capture-evidence.sh" --gate hidden-snapshot \
+  "$hidden_snapshot_update" -- bash -c '
+    directory="${1%/*}"
+    for candidate in \
+      "$directory"/.evidence-snapshot.* \
+      "$directory"/.evidence-update.*; do
+      if [[ -e "$candidate" ]]; then
+        printf "seen\n" > "$2"
+      fi
+    done
+    printf "hidden-snapshot-repaired\n"
+  ' fixture "$hidden_snapshot_update" "$hidden_temp_seen"
+[[ "$(rg -c '^Attempt: first-failure$' "$hidden_snapshot_update")" -eq 1 ]]
+rg -q 'hidden-snapshot-root' "$hidden_snapshot_update"
+rg -q 'hidden-snapshot-repaired' "$hidden_snapshot_update"
+if [[ -e "$hidden_temp_seen" ]]; then
+  echo "错误：目标命令可改写路径可见的 Evidence 临时文件。" >&2
+  exit 1
+fi
+
 result_shadow="$FIXTURE_ROOT/result-shadow.log"
 cp "$gate_failure_success" "$result_shadow"
 replace_first "$result_shadow" "$result_shadow" \

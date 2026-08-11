@@ -5,6 +5,13 @@ abort "Usage: update-gate-evidence.rb <existing.log> <latest-record> <output.tmp
 
 existing_path, latest_path, output_path = ARGV
 
+def read_utf8(path)
+  File.open(path, "rb") do |file|
+    file.rewind
+    file.read
+  end.force_encoding(Encoding::UTF_8).scrub
+end
+
 def records(content)
   content.split(/(?=^Evidence format: bounded-v1$)/).reject { |record| record.strip.empty? }
 end
@@ -17,11 +24,12 @@ def header(record)
 end
 
 def result_metadata(record)
-  start = record.index("## Result\n\n")
+  tool_versions = record.index("\n## Tool Versions\n")
+  start = tool_versions && record.index("\n## Result\n\n", tool_versions)
   finish = start && record.index("\n## Output Summary\n", start)
   abort "evidence record is missing its result metadata boundary" unless start && finish
 
-  record[(start + "## Result\n\n".length)...finish]
+  record[(start + "\n## Result\n\n".length)...finish]
 end
 
 def metadata(section, pattern, label)
@@ -31,7 +39,7 @@ def metadata(section, pattern, label)
   matches.first
 end
 
-latest = File.binread(latest_path).force_encoding(Encoding::UTF_8).scrub
+latest = read_utf8(latest_path)
 latest_header = header(latest)
 latest_gate = metadata(latest_header, /^Gate: (.+)$/, "Gate")
 latest_attempt = metadata(latest_header, /^Attempt: (.+)$/, "Attempt")
@@ -39,13 +47,11 @@ abort "new Gate evidence record must be latest" unless latest_attempt == "latest
 
 groups = {}
 order = []
-if File.file?(existing_path)
-  records(File.binread(existing_path).force_encoding(Encoding::UTF_8).scrub).each do |record|
-    gate = metadata(header(record), /^Gate: (.+)$/, "Gate")
-    order << gate unless groups.key?(gate)
-    groups[gate] ||= []
-    groups.fetch(gate) << record
-  end
+records(read_utf8(existing_path)).each do |record|
+  gate = metadata(header(record), /^Gate: (.+)$/, "Gate")
+  order << gate unless groups.key?(gate)
+  groups[gate] ||= []
+  groups.fetch(gate) << record
 end
 
 unless groups.key?(latest_gate)

@@ -8,6 +8,38 @@ artifact_record=''
 gate=''
 gate_seen=0
 output_update=''
+output_snapshot=''
+raw_output=''
+sanitized_output=''
+record=''
+sanitized_command=''
+versions_raw=''
+versions_sanitized=''
+summary_body=''
+snapshot_fd_open=0
+
+cleanup() {
+  local temporary
+  for temporary in \
+    "$raw_output" \
+    "$sanitized_output" \
+    "$record" \
+    "$sanitized_command" \
+    "$versions_raw" \
+    "$versions_sanitized" \
+    "$summary_body" \
+    "$artifact_record" \
+    "$output_update" \
+    "$output_snapshot"; do
+    if [[ -n "$temporary" ]]; then
+      rm -f -- "$temporary"
+    fi
+  done
+  if [[ "$snapshot_fd_open" -eq 1 ]]; then
+    exec 9<&-
+  fi
+}
+trap cleanup EXIT
 
 trusted_path_roots() {
   printf '%s\0' "$ROOT"
@@ -127,16 +159,25 @@ if [[ -n "$artifact" ]] && ! validate_evidence_path file-or-missing "$artifact";
   exit 64
 fi
 if [[ "$gate_seen" -eq 1 ]]; then
+  output_snapshot="$(mktemp "$(dirname "$output")/.evidence-snapshot.XXXXXX")"
   if [[ -f "$output" ]]; then
+    cp -- "$output" "$output_snapshot"
+    if ! validate_evidence_path file "$output_snapshot"; then
+      echo "错误：Gate Evidence 执行前快照必须是可信根内的普通文件。" >&2
+      exit 64
+    fi
     evidence_mode="$(
-      ruby "$ROOT/scripts/quality/validate-bounded-evidence.rb" --print-mode "$output"
+      ruby "$ROOT/scripts/quality/validate-bounded-evidence.rb" --print-mode "$output_snapshot"
     )"
     if [[ "$evidence_mode" != gate ]]; then
       echo "错误：--gate 不得就地转换 legacy bounded Evidence。" >&2
       exit 64
     fi
   fi
-  output_update="$(mktemp "$(dirname "$output")/.evidence-update.XXXXXX")"
+  exec 9< "$output_snapshot"
+  snapshot_fd_open=1
+  rm -f -- "$output_snapshot"
+  output_snapshot=''
 elif [[ "$append" -eq 1 && -f "$output" ]]; then
   evidence_mode="$(
     ruby "$ROOT/scripts/quality/validate-bounded-evidence.rb" --print-mode "$output"
@@ -154,17 +195,6 @@ sanitized_command="$(mktemp "${TMPDIR:-/tmp}/flutter-ai-harness-evidence-command
 versions_raw="$(mktemp "${TMPDIR:-/tmp}/flutter-ai-harness-evidence-versions.XXXXXX")"
 versions_sanitized="$(mktemp "${TMPDIR:-/tmp}/flutter-ai-harness-evidence-versions-sanitized.XXXXXX")"
 summary_body="$(mktemp "${TMPDIR:-/tmp}/flutter-ai-harness-evidence-summary.XXXXXX")"
-cleanup() {
-  rm -f -- "$raw_output" "$sanitized_output" "$record" "$sanitized_command" \
-    "$versions_raw" "$versions_sanitized" "$summary_body"
-  if [[ -n "$artifact_record" ]]; then
-    rm -f -- "$artifact_record"
-  fi
-  if [[ -n "$output_update" ]]; then
-    rm -f -- "$output_update"
-  fi
-}
-trap cleanup EXIT
 
 set +e
 "$@" > "$raw_output" 2>&1
@@ -217,12 +247,15 @@ ruby "$ROOT/scripts/quality/summarize-evidence.rb" \
 } > "$record"
 
 if [[ "$gate_seen" -eq 1 ]]; then
+  output_update="$(mktemp "$(dirname "$output")/.evidence-update.XXXXXX")"
   ruby "$ROOT/scripts/quality/update-gate-evidence.rb" \
-    "${output:-}" "$record" "$output_update"
+    /dev/fd/9 "$record" "$output_update"
   bash "$ROOT/scripts/quality/evidence-lint.sh" "$output_update"
   validate_evidence_path file-or-missing "$output"
   mv -f -- "$output_update" "$output"
   output_update=''
+  exec 9<&-
+  snapshot_fd_open=0
 elif [[ "$append" -eq 1 && -f "$output" ]]; then
   validate_evidence_path file "$output"
   printf '\n' >> "$output"
