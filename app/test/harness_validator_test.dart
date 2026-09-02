@@ -232,6 +232,163 @@ void main() {
     });
   });
 
+  group('Claude permission tiers', () {
+    test('requires explicit approval for protected project controls', () {
+      final root = fixture.createCaseRoot('missing protected ask');
+      addTearDown(() => root.parent.deleteSync(recursive: true));
+      _removePermissionRule(root, 'ask', 'Edit(.github/**)');
+
+      _expectInvalidContaining(
+        root,
+        '.claude/settings.json 缺少受保护配置显式授权规则：Edit(.github/**)',
+      );
+    });
+
+    test('requires explicit approval for execution control files', () {
+      final root = fixture.createCaseRoot('missing execution ask');
+      addTearDown(() => root.parent.deleteSync(recursive: true));
+      _removePermissionRule(root, 'ask', 'Edit(scripts/**)');
+
+      _expectInvalidContaining(
+        root,
+        '.claude/settings.json 缺少受保护配置显式授权规则：Edit(scripts/**)',
+      );
+    });
+
+    test('requires explicit approval for archived audit records', () {
+      final root = fixture.createCaseRoot('missing archive ask');
+      addTearDown(() => root.parent.deleteSync(recursive: true));
+      _removePermissionRule(root, 'ask', 'Edit(docs/reviews/**)');
+
+      _expectInvalidContaining(
+        root,
+        '.claude/settings.json 缺少受保护配置显式授权规则：Edit(docs/reviews/**)',
+      );
+    });
+
+    test('requires explicit approval for core review policy files', () {
+      final root = fixture.createCaseRoot('missing policy ask');
+      addTearDown(() => root.parent.deleteSync(recursive: true));
+      _removePermissionRule(
+        root,
+        'ask',
+        'Edit(.claude/agents/security-reviewer.md)',
+      );
+
+      _expectInvalidContaining(
+        root,
+        '.claude/settings.json 缺少受保护配置显式授权规则：'
+        'Edit(.claude/agents/security-reviewer.md)',
+      );
+    });
+
+    test('rejects blanket Claude configuration edit access', () {
+      final root = fixture.createCaseRoot('blanket Claude edit');
+      addTearDown(() => root.parent.deleteSync(recursive: true));
+      _addPermissionRule(root, 'allow', 'Edit(.claude/**)');
+
+      _expectInvalidContaining(
+        root,
+        '.claude/settings.json 不得默认允许未分层文件修改：Edit(.claude/**)',
+      );
+    });
+
+    test('requires generated Codex adapters to stay read-only', () {
+      final root = fixture.createCaseRoot('missing generated deny');
+      addTearDown(() => root.parent.deleteSync(recursive: true));
+      _removePermissionRule(root, 'deny', 'Edit(AGENTS.md)');
+
+      _expectInvalidContaining(
+        root,
+        '.claude/settings.json 缺少强制拒绝规则：Edit(AGENTS.md)',
+      );
+    });
+
+    test('requires nested generated entry and environment denies', () {
+      final root = fixture.createCaseRoot('missing nested deny');
+      addTearDown(() => root.parent.deleteSync(recursive: true));
+      _removePermissionRule(root, 'deny', 'Edit(**/AGENTS.md)');
+
+      _expectInvalidContaining(
+        root,
+        '.claude/settings.json 缺少强制拒绝规则：Edit(**/AGENTS.md)',
+      );
+    });
+
+    test('rejects symlinks in permission-controlled trees', () {
+      final root = fixture.createCaseRoot('permission path symlink');
+      addTearDown(() => root.parent.deleteSync(recursive: true));
+      final commandLink = File.fromUri(
+        root.uri.resolve('.claude/commands/linked.md'),
+      );
+      Link(commandLink.path).createSync('../settings.json');
+
+      _expectInvalidContaining(
+        root,
+        '权限控制路径不得包含符号链接或特殊文件：.claude/commands/linked.md',
+      );
+    });
+
+    test('rejects a special node before reading protected configuration', () {
+      final root = fixture.createCaseRoot('permission special node');
+      addTearDown(() => root.parent.deleteSync(recursive: true));
+      final settings = _fixtureFile(root, '.claude/settings.json');
+      settings.deleteSync();
+      final result = Process.runSync('mkfifo', [settings.path]);
+      expect(result.exitCode, 0, reason: result.stderr.toString());
+
+      _expectInvalidContaining(
+        root,
+        '权限控制路径不得包含符号链接或特殊文件：.claude/settings.json',
+      );
+    });
+
+    const unregisteredRules = [
+      'Bash(sh *)',
+      'Bash(bash *)',
+      'Bash(python *)',
+      'Bash(node *)',
+      'Bash(curl *)',
+      'Bash(rm *)',
+      'Bash(git -C *)',
+    ];
+    for (var index = 0; index < unregisteredRules.length; index += 1) {
+      final rule = unregisteredRules[index];
+      test('rejects unregistered command rule $rule', () {
+        final root = fixture.createCaseRoot('unregistered Bash ${index + 1}');
+        addTearDown(() => root.parent.deleteSync(recursive: true));
+        _addPermissionRule(root, 'allow', rule);
+
+        _expectInvalidContaining(
+          root,
+          '.claude/settings.json 不得默认允许未登记的 Bash 命令：$rule',
+        );
+      });
+    }
+
+    const unregisteredToolRules = [
+      'WebFetch(*)',
+      'WebSearch(*)',
+      'Agent(*)',
+      'Skill(*)',
+      'mcp__*',
+      'NotebookEdit(*)',
+    ];
+    for (var index = 0; index < unregisteredToolRules.length; index += 1) {
+      final rule = unregisteredToolRules[index];
+      test('rejects unregistered tool permission $rule', () {
+        final root = fixture.createCaseRoot('unregistered tool ${index + 1}');
+        addTearDown(() => root.parent.deleteSync(recursive: true));
+        _addPermissionRule(root, 'allow', rule);
+
+        _expectInvalidContaining(
+          root,
+          '.claude/settings.json 不得默认允许未登记的工具权限：$rule',
+        );
+      });
+    }
+  });
+
   group('harness_check CLI', () {
     test('preserves --root success output and exit code', () async {
       final result = await _runCli(appRoot, ['--root', fixture.root.path]);
@@ -285,6 +442,31 @@ void main() {
 void _removeConfigurationFiles(Directory root) {
   File.fromUri(root.uri.resolve('.claude/settings.json')).deleteSync();
   File.fromUri(root.uri.resolve('.mcp.json')).deleteSync();
+}
+
+void _addPermissionRule(Directory root, String tier, String rule) {
+  final settings = _settingsDocument(root);
+  final permissions = settings['permissions']! as Map<String, Object?>;
+  (permissions[tier]! as List<Object?>).add(rule);
+  _writeJson(_fixtureFile(root, '.claude/settings.json'), settings);
+}
+
+void _removePermissionRule(Directory root, String tier, String rule) {
+  final settings = _settingsDocument(root);
+  final permissions = settings['permissions']! as Map<String, Object?>;
+  (permissions[tier]! as List<Object?>).remove(rule);
+  _writeJson(_fixtureFile(root, '.claude/settings.json'), settings);
+}
+
+Map<String, Object?> _settingsDocument(Directory root) {
+  final value = jsonDecode(
+    _fixtureFile(root, '.claude/settings.json').readAsStringSync(),
+  );
+  if (value is! Map<String, Object?> ||
+      value['permissions'] is! Map<String, Object?>) {
+    throw const FormatException('Invalid Claude permission fixture.');
+  }
+  return value;
 }
 
 void _expectSuccessfulCli(ProcessResult result) {

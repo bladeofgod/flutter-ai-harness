@@ -4,7 +4,7 @@
 
 This path evaluates the reference repository itself. It does not adopt the Harness into another project and is not required before adoption.
 
-Prerequisites: Claude Code 2.1.198 or later for the repository's Claude workflows, `ripgrep`, and either FVM or Flutter 3.41.9.
+Prerequisites: Claude Code 2.1.228 or later for the repository's Claude workflows and path-level file permissions, `ripgrep`, and either FVM or Flutter 3.41.9.
 
 ```bash
 git clone https://github.com/bladeofgod/flutter-ai-harness.git

@@ -110,7 +110,7 @@ MethodChannel 和 EventChannel 必须遵守：
 
 ## AI 工程资产
 
-项目 Skill 的路径触发依赖 Claude Code 2.1.198 或更高版本。
+项目 Skill 的路径触发和路径级文件权限依赖 Claude Code 2.1.228 或更高版本。
 
 只按当前任务加载必要文件：
 
@@ -262,6 +262,13 @@ Dart 改动：
 - 保护用户已有改动，不做无关重写。
 - 用户未明确要求时，不 commit、不 push。
 - 不手工编辑 `AGENTS.md`、`.agents/skills/` 或 `.codex/agents/` 下带生成标记的 Codex 适配；修改对应 `.claude` 事实源后运行 `make codex-adapters`。
+- `.claude/commands/`、`.claude/agents/`、`.claude/skills/` 和 `.claude/memories/` 是默认可维护的 Harness 事实源；新增与修改都必须继续通过生成同步和 Harness 门禁。路径级 `Edit` 规则同时覆盖 Claude Code 的内建写文件工具。
+- `.claude/settings.json`、`.mcp.json`、`.github/**`、`CLAUDE.md`、Makefile、`scripts/**`、Harness Validator、Harness 工具及核心执行/审查 Command 会改变 Agent、MCP、CI 或本地执行能力，必须使用高于默认 allow 的 `ask` 规则，并且只有用户在当前任务明确授权后才可修改；授权不得自动延续到后续任务。普通 Agent、Skill、Memory 和非核心 Command 仍可默认维护。
+- 归档任务、Review、Security Review 和 Evidence 是不可变历史；`docs/reviews/**` 与 `docs/tasks/done/**` 的修改必须显式授权，不能用普通文档维护权限静默覆盖。
+- 任意层级的 `AGENTS.md` 和 `.env*` 都属于受保护入口或环境文件；默认拒绝读取/修改，不能通过业务目录或嵌套路径绕过。
+- 不得通过 Bash、临时程序、生成器或间接文件写入绕过上述 `ask` 与生成适配 deny 规则。
+- Bash、shell、解释器、网络、Git、文件操作和构建工具命令统一使用显式 `ask`；普通 Harness 文件编辑仍可默认维护。即使命令获批，它仍可执行当前工作区代码，不能把文件级 `ask` 当作对子进程读写和联网的操作系统隔离；需要更强边界时使用沙箱。
+- `permissions.allow` 只能包含已登记的 `Read(**)` 和普通 Harness/业务文件 `Edit` 规则；Web、Agent、Skill、MCP、Notebook 或其他新增工具必须走显式 `ask`，并经当前任务授权。
 - `.claude/settings.json` 不得无条件允许全部 Git 命令；只读命令保持可用，破坏性 Git 操作必须拒绝。
 - 正常流程中禁止使用 `--no-verify` 绕过 hooks。
 - 优先使用官方公开 API。若生产方案必须依赖私有 API、反射、修改三方依赖或未文档化行为，必须先说明风险并取得用户同意。

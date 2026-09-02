@@ -58,15 +58,15 @@ mkdir -p \
 cat > "$FIXTURE_ROOT/.claude/settings.json" <<'JSON'
 {
   "permissions": {
-    "allow": ["Read(**)"],
+    "allow": ["Read(**)", "Edit(.claude/agents/**)", "Edit(.claude/commands/**)", "Edit(.claude/memories/**)", "Edit(.claude/skills/**)"],
+    "ask": ["Edit(CLAUDE.md)", "Edit(Makefile)", "Edit(scripts/**)", "Edit(docs/reviews/**)", "Edit(docs/tasks/done/**)", "Edit(app/lib/src/harness_validator.dart)", "Edit(app/tool/**)", "Edit(.claude/settings.json)", "Edit(.mcp.json)", "Edit(.github/**)", "Edit(.claude/agents/security-reviewer.md)", "Edit(.claude/agents/harness-reviewer.md)", "Edit(.claude/agents/task-executor.md)", "Edit(.claude/commands/execute-tasks.md)", "Edit(.claude/commands/review-changes.md)", "Edit(.claude/commands/review-security.md)", "Edit(.claude/commands/fix-review-findings.md)", "Edit(.claude/commands/check-release.md)", "Bash(bash *)", "Bash(sh *)", "Bash(zsh *)", "Bash(python *)", "Bash(python3 *)", "Bash(node *)", "Bash(ruby *)", "Bash(perl *)", "Bash(curl *)", "Bash(wget *)", "Bash(rm *)", "Bash(mv *)", "Bash(cp *)", "Bash(tee *)", "Bash(sed *)", "Bash(find *)", "Bash(xargs *)", "Bash(git *)", "Bash(make *)", "Bash(dart *)", "Bash(flutter *)", "Bash(fvm *)", "Bash(melos *)", "Bash(marionette_mcp *)", "Bash(protoc *)"],
     "deny": [
       "Bash(git reset *)",
       "Bash(git clean *)",
       "Bash(git checkout -- *)",
-      "Bash(git restore *)"
-    ]
-  }
-}
+      "Bash(git restore *)",
+      "Bash(rm -rf *)", "Read(**/.env*)", "Edit(**/.env*)", "Edit(AGENTS.md)", "Edit(**/AGENTS.md)", "Edit(.agents/**)", "Edit(.codex/**)"
+    ]}}
 JSON
 printf '%s\n' '{"mcpServers":{}}' > "$FIXTURE_ROOT/.mcp.json"
 printf '%s\n' '{"flutter":"3.41.9"}' > "$FIXTURE_ROOT/app/.fvmrc"
@@ -5683,7 +5683,7 @@ if run_check >/dev/null 2>&1; then
 fi
 rm -f -- "$FIXTURE_ROOT/docs/tasks"
 mv "$FIXTURE_ROOT/docs/tasks.valid" "$FIXTURE_ROOT/docs/tasks"
-rm -rf -- "$FIXTURE_PARENT/outside-tasks"
+rm -r -- "$FIXTURE_PARENT/outside-tasks"
 run_check >/dev/null
 
 cp "$FIXTURE_ROOT/docs/tasks/sample-task.md" \

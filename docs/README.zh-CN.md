@@ -115,7 +115,7 @@ https://github.com/bladeofgod/flutter-ai-harness.git
 
 运行 Demo 是可选路径。它用于查看任务卡、Review、证据、架构门禁和 Flutter/Android/iOS 集成的完整实例，不是采用 Harness 的前置条件。
 
-前置环境：使用仓库 Claude 工作流时需要 Claude Code 2.1.198 或更高版本；此外需要 `ripgrep`，以及 FVM 或 Flutter 3.41.9。
+前置环境：使用仓库 Claude 工作流和路径级文件权限时需要 Claude Code 2.1.228 或更高版本；此外需要 `ripgrep`，以及 FVM 或 Flutter 3.41.9。
 
 ```bash
 git clone https://github.com/bladeofgod/flutter-ai-harness.git

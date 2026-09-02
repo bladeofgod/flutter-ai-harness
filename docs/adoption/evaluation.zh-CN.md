@@ -4,7 +4,7 @@
 
 本路径只用于评估参考仓库本身，不会把 Harness 采用到其他工程中，也不是正式采用前的必经步骤。
 
-前置环境：使用仓库 Claude 工作流时需要 Claude Code 2.1.198 或更高版本；此外需要 `ripgrep`，以及 FVM 或 Flutter 3.41.9。
+前置环境：使用仓库 Claude 工作流和路径级文件权限时需要 Claude Code 2.1.228 或更高版本；此外需要 `ripgrep`，以及 FVM 或 Flutter 3.41.9。
 
 ```bash
 git clone https://github.com/bladeofgod/flutter-ai-harness.git
