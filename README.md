@@ -180,6 +180,7 @@ flutter-ai-harness/
 - [Detailed design and adoption guide](https://htmlpreview.github.io/?https://github.com/bladeofgod/flutter-ai-harness/blob/main/docs/index.html)
 - [Authoritative project contract](CLAUDE.md)
 - [Application architecture](docs/architecture.md)
+- [Maintenance status and follow-ups](docs/maintenance-status.md)
 - [Background article: AI 编程的工程化实践](https://mp.weixin.qq.com/s/XAV8U9SfvbGgsAC5Tj2GEA) (Chinese)
 
 ## Project Status

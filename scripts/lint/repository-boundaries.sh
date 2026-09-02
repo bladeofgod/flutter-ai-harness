@@ -118,11 +118,20 @@ if [[ -n "${PACKAGE_DEPS_JSON:-}" ]]; then
     fail=1
   fi
 else
+  dependency_snapshot="$ROOT/app/.dart_tool/pub-deps.snapshot.json"
+  dependency_args=(
+    --check-consumption
+    --workspace-root "$ROOT/app"
+    --plugin-discovery "$ROOT/app/apps/demo/.flutter-plugins-dependencies"
+  )
+  if [[ -f "$dependency_snapshot" ]]; then
+    echo "[lint] 使用已校验的 Workspace 依赖图快照。"
+    dependency_args+=(--input "$dependency_snapshot")
+  else
+    echo "[lint] 未找到依赖图快照，使用有界的 pub deps 回退路径。"
+  fi
   if ! bash "$TOOL_ROOT/scripts/dart-tool.sh" run \
-    tool/check_package_dependencies.dart \
-    --check-consumption \
-    --workspace-root "$ROOT/app" \
-    --plugin-discovery "$ROOT/app/apps/demo/.flutter-plugins-dependencies"; then
+    tool/check_package_dependencies.dart "${dependency_args[@]}"; then
     fail=1
   fi
 fi

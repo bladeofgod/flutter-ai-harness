@@ -286,3 +286,4 @@ Dart 改动：
 - **基础模块索引**：[`docs/infrastructure-modules.md`](./docs/infrastructure-modules.md)（能力速查与详情路由；先读索引，只按当前任务加载相关子文档）。
 - **API 与数据契约**：[`docs/api-contracts.md`](./docs/api-contracts.md)（当前本地数据策略、业务 API 边界和未来远程协议启用条件）。
 - **设计稿输入**：[`docs/figma-links.md`](./docs/figma-links.md)（Demo 使用的 Figma 来源、授权和读取规则）。
+- **维护状态索引**：[`docs/maintenance-status.md`](./docs/maintenance-status.md)（由归档 Review frontmatter 生成的当前 follow-up 视图）。

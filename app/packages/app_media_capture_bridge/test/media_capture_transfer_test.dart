@@ -167,9 +167,9 @@ void main() {
           'dart':
               '99fc39ef9181f3709b4dbf8cfce1433454903d0a1e0e78f5a576f517d63b87f7',
           'android':
-              'b8bf9e693ff51e20174b6122ddb7890dfb49c230173402ca4536c67baa7747a6',
+              'f53bcd5a16a03c3107c429077feb31f603bc7d29640ecaad19a3ef19efea7be8',
           'ios':
-              '26592a0b26ab9ce7953d0a3536cf91bfa88f127b2004a8ebdf4557c44ed87d36',
+              '110873ace7ec210f0b90bb68a17894ca72f98c62630ab49dbe719c3140c5275c',
         },
       });
       final current = _objectMap(crossRuntime['current']);

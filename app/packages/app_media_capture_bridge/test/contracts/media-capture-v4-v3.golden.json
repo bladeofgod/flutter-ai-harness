@@ -4,7 +4,7 @@
   "consumerBindings": [
     {
       "path": "app/packages/app_media_capture_bridge/test/media_capture_transfer_test.dart",
-      "implementationDigest": "7eb1529670a69388342a9694ff5b07b0c9b336606d1ddd4f8921cf7718b7771f"
+      "implementationDigest": "7c790fbe8e8b426333bae1dfd9936725112dcc575d937cd6f0875f6e99721e9b"
     },
     {
       "path": "app/packages/app_media_capture_bridge/test/media_capture_generated_wire_test.dart",

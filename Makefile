@@ -1,4 +1,4 @@
-.PHONY: setup flutter-sdk prerequisites prerequisites-test bootstrap codex-adapters codex-adapters-check format analyze test integration-test integration-runner-test spec-check spec-test lint lint-test hook-test evidence-lint evidence-test harness-check harness-test harness-test-focus media-capture-wire-generate media-capture-wire-check media-capture-android media-capture-ios check proto proto-check marionette-install hooks-install hooks-uninstall
+.PHONY: setup flutter-sdk prerequisites prerequisites-test bootstrap dependency-graph codex-adapters codex-adapters-check format analyze test integration-test integration-runner-test spec-check spec-test lint lint-test hook-test evidence-lint evidence-test harness-check harness-test harness-test-focus maintenance-index maintenance-index-check maintenance-index-test media-capture-wire-generate media-capture-wire-check media-capture-android media-capture-ios check proto proto-check marionette-install hooks-install hooks-uninstall
 
 setup: prerequisites flutter-sdk
 	$(MAKE) bootstrap
@@ -15,7 +15,11 @@ prerequisites-test:
 bootstrap:
 	bash scripts/dart-tool.sh pub get
 	bash scripts/dart-tool.sh run melos bootstrap
+	$(MAKE) dependency-graph
 	bash scripts/git-hooks/install.sh
+
+dependency-graph:
+	bash scripts/quality/prepare-package-dependency-graph.sh
 
 codex-adapters:
 	bash scripts/dart-tool.sh run tool/sync_codex_adapters.dart
@@ -68,6 +72,15 @@ harness-test:
 harness-test-focus:
 	bash scripts/dart-tool.sh run tool/harness_fixture_check.dart
 
+maintenance-index:
+	bash scripts/dart-tool.sh run tool/generate_maintenance_index.dart
+
+maintenance-index-check:
+	bash scripts/dart-tool.sh run tool/generate_maintenance_index.dart --check
+
+maintenance-index-test:
+	bash scripts/dart-tool.sh test test/maintenance_index_test.dart
+
 media-capture-wire-generate:
 	bash scripts/dart-tool.sh run tool/generate_media_capture_wire.dart --runtime dart
 	bash scripts/dart-tool.sh run tool/generate_media_capture_wire.dart --runtime android
@@ -84,7 +97,7 @@ media-capture-android:
 media-capture-ios:
 	bash scripts/quality/media-capture-ios.sh
 
-check: prerequisites format analyze media-capture-wire-check harness-check spec-check lint lint-test harness-test spec-test integration-runner-test hook-test evidence-lint evidence-test prerequisites-test proto-check test
+check: prerequisites format analyze media-capture-wire-check harness-check maintenance-index-check maintenance-index-test spec-check lint lint-test harness-test spec-test integration-runner-test hook-test evidence-lint evidence-test prerequisites-test proto-check test
 
 proto:
 	bash scripts/proto/generate.sh

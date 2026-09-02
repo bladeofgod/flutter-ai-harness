@@ -1,9 +1,15 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:crypto/crypto.dart';
 import 'package:yaml/yaml.dart';
+
+const _dependencySnapshotVersion = 1;
+const _dependencyGraphTimeout = Duration(seconds: 30);
 
 const _allowedDependencies = <String, Set<String>>{
   'app_core': {},
@@ -21,10 +27,19 @@ const _allowedDependencies = <String, Set<String>>{
   'demo_app': {'app_data', 'app_features', 'app_ui'},
 };
 
-void main(List<String> arguments) {
+Future<void> main(List<String> arguments) async {
   final options = _parseOptions(arguments);
   try {
-    final graph = _readGraph(options);
+    final graph = await _readGraph(options);
+    if (options.writeSnapshot case final snapshotPath?) {
+      _writeSnapshot(
+        File(snapshotPath),
+        graph,
+        Directory(options.workspaceRoot!),
+      );
+      stdout.writeln('[lint] Workspace 依赖图快照已写入。');
+      return;
+    }
     final result = checkPackageDependencies(
       graph,
       workspaceRoot: options.checkConsumption
@@ -47,6 +62,9 @@ void main(List<String> arguments) {
           ? '[lint] Workspace Package 依赖消费检查通过。'
           : '[lint] Workspace Package 依赖矩阵检查通过。',
     );
+  } on _DependencyGraphProcessException catch (error) {
+    stderr.writeln('错误：${error.message}');
+    exitCode = 1;
   } on FormatException {
     stderr.writeln('错误：依赖检查输入格式无效。');
     exitCode = 1;
@@ -54,6 +72,35 @@ void main(List<String> arguments) {
     stderr.writeln('错误：依赖检查输入不可用。');
     exitCode = 1;
   }
+}
+
+/// Computes a stable digest for the workspace manifests that affect direct
+/// dependency declarations and their resolved lockfile.
+String calculateWorkspaceManifestDigest(Directory workspaceRoot) {
+  final root = Directory(workspaceRoot.resolveSymbolicLinksSync());
+  final rootPubspec = _yamlMap(
+    loadYaml(_readRegularFile(File.fromUri(root.uri.resolve('pubspec.yaml')))),
+    'root pubspec',
+  );
+  final entries = _stringList(rootPubspec['workspace']);
+  final relativePaths = <String>{
+    'pubspec.yaml',
+    if (File.fromUri(root.uri.resolve('pubspec.lock')).existsSync())
+      'pubspec.lock',
+    ...entries.map((entry) => '$entry/pubspec.yaml'),
+  }.toList()..sort();
+
+  final bytes = BytesBuilder(copy: false);
+  for (final relativePath in relativePaths) {
+    _validateWorkspaceFilePath(relativePath);
+    final file = File.fromUri(root.uri.resolve(relativePath));
+    bytes
+      ..add(utf8.encode(relativePath))
+      ..addByte(0)
+      ..add(file.readAsBytesSync())
+      ..addByte(0);
+  }
+  return sha256.convert(bytes.takeBytes()).toString();
 }
 
 PackageDependencyCheckResult checkPackageDependencies(
@@ -600,6 +647,7 @@ _Options _parseOptions(List<String> arguments) {
   String? inputPath;
   String? workspaceRoot;
   String? pluginDiscovery;
+  String? writeSnapshot;
   var checkConsumption = false;
   for (var index = 0; index < arguments.length; index += 1) {
     switch (arguments[index]) {
@@ -623,12 +671,20 @@ _Options _parseOptions(List<String> arguments) {
           _usage();
         }
         pluginDiscovery = arguments[++index];
+      case '--write-snapshot':
+        if (writeSnapshot != null || index + 1 >= arguments.length) {
+          _usage();
+        }
+        writeSnapshot = arguments[++index];
       default:
         _usage();
     }
   }
-  if (checkConsumption != (workspaceRoot != null) ||
-      (!checkConsumption && pluginDiscovery != null)) {
+  if ((checkConsumption && workspaceRoot == null) ||
+      (!checkConsumption && workspaceRoot != null && writeSnapshot == null) ||
+      (!checkConsumption && pluginDiscovery != null) ||
+      (writeSnapshot != null &&
+          (inputPath != null || checkConsumption || workspaceRoot == null))) {
     _usage();
   }
   return _Options(
@@ -636,6 +692,7 @@ _Options _parseOptions(List<String> arguments) {
     workspaceRoot: workspaceRoot,
     pluginDiscovery: pluginDiscovery,
     checkConsumption: checkConsumption,
+    writeSnapshot: writeSnapshot,
   );
 }
 
@@ -644,27 +701,172 @@ Never _usage() {
     'Usage: dart run tool/check_package_dependencies.dart '
     '[--input <pub-deps.json>] '
     '[--check-consumption --workspace-root <directory> '
-    '--plugin-discovery <json>]',
+    '--plugin-discovery <json>] '
+    '[--write-snapshot <path> --workspace-root <directory>]',
   );
   exit(64);
 }
 
-Map<String, Object?> _readGraph(_Options options) {
+Future<Map<String, Object?>> _readGraph(_Options options) async {
   if (options.inputPath case final inputPath?) {
-    return _jsonMap(
-      jsonDecode(_readRegularFile(File(inputPath))),
-      'dependency graph',
+    return _readInputGraph(
+      File(inputPath),
+      workspaceRoot: options.workspaceRoot == null
+          ? null
+          : Directory(options.workspaceRoot!),
     );
   }
-  final result = Process.runSync(
-    Platform.resolvedExecutable,
-    ['pub', 'deps', '--json'],
-    workingDirectory: options.workspaceRoot ?? Directory.current.path,
+  return _runPubDeps(
+    Directory(options.workspaceRoot ?? Directory.current.path),
   );
-  if (result.exitCode != 0) {
-    throw const FormatException('Unable to read dependency graph.');
+}
+
+Map<String, Object?> _readInputGraph(
+  File file, {
+  required Directory? workspaceRoot,
+}) {
+  final document = _jsonMap(
+    jsonDecode(_readRegularFile(file)),
+    'dependency graph',
+  );
+  if (!document.containsKey('snapshotVersion') &&
+      !document.containsKey('manifestDigest') &&
+      !document.containsKey('graph')) {
+    return document;
   }
-  return _jsonMap(jsonDecode(result.stdout as String), 'dependency graph');
+
+  if (workspaceRoot == null ||
+      document.length != 3 ||
+      document['snapshotVersion'] != _dependencySnapshotVersion ||
+      document['manifestDigest'] is! String ||
+      document['graph'] is! Map<Object?, Object?>) {
+    throw const FormatException('依赖图快照格式无效。');
+  }
+  final expectedDigest = calculateWorkspaceManifestDigest(workspaceRoot);
+  if (document['manifestDigest'] != expectedDigest) {
+    throw const _DependencyGraphProcessException(
+      '依赖图快照已过期，请先运行 make dependency-graph。',
+    );
+  }
+  return _jsonMap(document['graph'], 'dependency graph');
+}
+
+Future<Map<String, Object?>> _runPubDeps(Directory workspaceRoot) async {
+  final Process process;
+  try {
+    process = await Process.start(Platform.resolvedExecutable, const [
+      'pub',
+      'deps',
+      '--json',
+    ], workingDirectory: workspaceRoot.path);
+  } on ProcessException {
+    throw const _DependencyGraphProcessException(
+      '依赖图命令无法启动，请先运行 make bootstrap 或使用已生成快照。',
+    );
+  }
+  final stdoutFuture = process.stdout.transform(utf8.decoder).join();
+  final stderrFuture = process.stderr.transform(utf8.decoder).join();
+  final stopwatch = Stopwatch()..start();
+
+  int exitCode;
+  try {
+    exitCode = await process.exitCode.timeout(_dependencyGraphTimeout);
+    final remaining = _dependencyGraphTimeout - stopwatch.elapsed;
+    if (remaining.isNegative || remaining == Duration.zero) {
+      throw TimeoutException('dependency graph deadline exceeded');
+    }
+    final output = await Future.wait<String>([
+      stdoutFuture,
+      stderrFuture,
+    ]).timeout(remaining);
+
+    if (exitCode != 0) {
+      final lowerError = output[1].toLowerCase();
+      final category =
+          lowerError.contains('unable to access') ||
+              lowerError.contains('failed to connect') ||
+              lowerError.contains('could not resolve host')
+          ? '外部依赖不可用'
+          : '命令失败';
+      throw _DependencyGraphProcessException(
+        '依赖图命令失败（$category，退出码 $exitCode），请先运行 make bootstrap 或使用已生成快照。',
+      );
+    }
+    try {
+      return _jsonMap(jsonDecode(output[0]), 'dependency graph');
+    } on FormatException {
+      throw const _DependencyGraphProcessException(
+        '依赖图命令输出格式无效，请重新运行 make bootstrap。',
+      );
+    }
+  } on TimeoutException {
+    try {
+      process.kill(ProcessSignal.sigterm);
+    } on Object {
+      // The process may have exited while the timeout was being delivered.
+    }
+    try {
+      process.kill(ProcessSignal.sigkill);
+    } on Object {
+      // The platform may not expose SIGKILL; SIGTERM is still best effort.
+    }
+    throw const _DependencyGraphProcessException(
+      '依赖图命令超时（30 秒），请先运行 make bootstrap 或使用已生成快照。',
+    );
+  }
+}
+
+void _writeSnapshot(
+  File target,
+  Map<String, Object?> graph,
+  Directory workspaceRoot,
+) {
+  final root = Directory(workspaceRoot.resolveSymbolicLinksSync());
+  final targetAbsolute = File(target.absolute.path);
+  final rootPrefix = '${root.path}${Platform.pathSeparator}';
+  if (!targetAbsolute.path.startsWith(rootPrefix) ||
+      targetAbsolute.path.endsWith(Platform.pathSeparator) ||
+      (targetAbsolute.existsSync() &&
+          FileSystemEntity.typeSync(targetAbsolute.path, followLinks: false) !=
+              FileSystemEntityType.file)) {
+    throw const FormatException('依赖图快照路径必须位于 Workspace 内的普通文件路径。');
+  }
+  targetAbsolute.parent.createSync(recursive: true);
+  final temporary = File(
+    '${targetAbsolute.path}.tmp-$pid-${DateTime.now().microsecondsSinceEpoch}',
+  );
+  try {
+    temporary.writeAsStringSync(
+      '${const JsonEncoder.withIndent('  ').convert(<String, Object?>{'snapshotVersion': _dependencySnapshotVersion, 'manifestDigest': calculateWorkspaceManifestDigest(root), 'graph': graph})}\n',
+      flush: true,
+    );
+    if (targetAbsolute.existsSync()) {
+      targetAbsolute.deleteSync();
+    }
+    temporary.renameSync(targetAbsolute.path);
+  } finally {
+    if (temporary.existsSync()) {
+      temporary.deleteSync();
+    }
+  }
+}
+
+void _validateWorkspaceFilePath(String path) {
+  final segments = path.split('/');
+  if (path.isEmpty ||
+      path.startsWith('/') ||
+      path.contains('\\') ||
+      segments.any(
+        (segment) => segment.isEmpty || segment == '.' || segment == '..',
+      )) {
+    throw const FormatException('Workspace manifest path is invalid.');
+  }
+}
+
+final class _DependencyGraphProcessException implements Exception {
+  const _DependencyGraphProcessException(this.message);
+
+  final String message;
 }
 
 final class _Options {
@@ -673,12 +875,14 @@ final class _Options {
     required this.workspaceRoot,
     required this.pluginDiscovery,
     required this.checkConsumption,
+    required this.writeSnapshot,
   });
 
   final String? inputPath;
   final String? workspaceRoot;
   final String? pluginDiscovery;
   final bool checkConsumption;
+  final String? writeSnapshot;
 }
 
 Map<String, Object?> _jsonMap(Object? value, String label) {

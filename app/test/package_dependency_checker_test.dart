@@ -222,30 +222,34 @@ void main() {
     timeout: const Timeout(Duration(minutes: 2)),
   );
 
-  test(
-    'reports the current cleanup baseline exactly',
-    () async {
-      final appRoot = Directory.current.absolute;
-      final result = await Process.run(Platform.resolvedExecutable, [
-        'run',
-        'tool/check_package_dependencies.dart',
-        '--check-consumption',
-        '--workspace-root',
-        '.',
-        '--plugin-discovery',
-        'apps/demo/.flutter-plugins-dependencies',
-      ], workingDirectory: appRoot.path);
+  test('accepts a fresh dependency graph snapshot', () async {
+    fixture.writePluginDiscovery();
+    final snapshot = fixture.writeSnapshot();
+    final result = await fixture.runSnapshotCheck(snapshot);
 
-      expect(result.exitCode, 0);
-      expect(
-        result.stdout,
-        '[lint] Workspace Package 依赖消费检查通过。'
-        '${Platform.lineTerminator}',
-      );
-      expect(result.stderr, isEmpty);
-    },
-    timeout: const Timeout(Duration(minutes: 2)),
-  );
+    expect(result.exitCode, 0);
+    expect(
+      result.stdout,
+      '[lint] Workspace Package 依赖消费检查通过。'
+      '${Platform.lineTerminator}',
+    );
+    expect(result.stderr, isEmpty);
+  });
+
+  test('rejects a stale dependency graph snapshot before validation', () async {
+    final snapshot = fixture.writeSnapshot();
+    fixture.touchManifest();
+
+    final result = await fixture.runSnapshotCheck(snapshot);
+
+    expect(result.exitCode, 1);
+    expect(result.stdout, isEmpty);
+    expect(
+      result.stderr,
+      '错误：依赖图快照已过期，请先运行 make dependency-graph。'
+      '${Platform.lineTerminator}',
+    );
+  });
 }
 
 void _expectErrors(
@@ -343,6 +347,24 @@ final class _DependencyFixture {
 
   File get discoveryFile =>
       File.fromUri(root.uri.resolve('plugin-discovery.json'));
+
+  File writeSnapshot() {
+    _writeGraph();
+    final snapshot = File.fromUri(root.uri.resolve('dependency-snapshot.json'));
+    snapshot.writeAsStringSync(
+      jsonEncode({
+        'snapshotVersion': 1,
+        'manifestDigest': checker.calculateWorkspaceManifestDigest(root),
+        'graph': jsonDecode(graphFile.readAsStringSync()),
+      }),
+    );
+    return snapshot;
+  }
+
+  void touchManifest() {
+    final pubspec = File.fromUri(root.uri.resolve('pubspec.yaml'));
+    pubspec.writeAsStringSync('${pubspec.readAsStringSync()}# changed\n');
+  }
 
   void addProductionDependency(String package, String dependency) {
     dependencies[package]!.add(dependency);
@@ -449,6 +471,19 @@ final class _DependencyFixture {
       return _CheckOutput.fromProcess(result);
     }
     return _runDirect(checkConsumption: true, withDiscovery: withDiscovery);
+  }
+
+  Future<_CheckOutput> runSnapshotCheck(File snapshot) async {
+    final result = await _run([
+      '--input',
+      snapshot.path,
+      '--check-consumption',
+      '--workspace-root',
+      root.path,
+      '--plugin-discovery',
+      discoveryFile.path,
+    ]);
+    return _CheckOutput.fromProcess(result);
   }
 
   _CheckOutput _runDirect({

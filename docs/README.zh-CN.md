@@ -174,6 +174,7 @@ flutter-ai-harness/
 - [设计与采用详细指南](https://htmlpreview.github.io/?https://github.com/bladeofgod/flutter-ai-harness/blob/main/docs/zh-CN/index.html)
 - [权威项目契约](../CLAUDE.md)
 - [应用架构](./architecture.md)
+- [维护状态与后续项](./maintenance-status.md)
 - [背景文章：AI 编程的工程化实践](https://mp.weixin.qq.com/s/XAV8U9SfvbGgsAC5Tj2GEA)
 
 ## 当前状态

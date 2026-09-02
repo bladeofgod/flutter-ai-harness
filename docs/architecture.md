@@ -61,6 +61,11 @@ bash scripts/dart-tool.sh run tool/check_package_dependencies.dart \
 discovery 判断 Plugin 直连是否必要。当前命令应以退出码 0 完成，且已经接入默认 `make lint`；新增未消费
 边、冗余 Plugin 直连或无消费者 Package 都会使门禁失败。
 
+依赖图消费检查优先读取 `app/.dart_tool/pub-deps.snapshot.json`。该快照由
+`make bootstrap` 或 `make dependency-graph` 在依赖解析成功后生成，并绑定当前 Workspace
+`pubspec.yaml` 与根 `pubspec.lock` 的摘要；快照过期会失败关闭。没有快照时，检查器仍保留
+有界的 `dart pub deps --json` 回退路径，最长等待 30 秒。
+
 ## 类型边界
 
 ```text
