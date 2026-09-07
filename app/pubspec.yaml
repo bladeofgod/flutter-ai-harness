@@ -82,7 +82,7 @@ melos:
       description: 校验 AI Harness 配置、引用、链接与平台宿主
     harness-test:
       run: bash ../scripts/quality/run-harness-tests.sh
-      description: 运行参数化 Harness Fixture 与 CLI 烟测
+      description: 自动发现全部根目录工具测试，含完整 Harness Fixture 与 CLI 烟测
     proto-check:
       run: bash ../scripts/proto/check.sh
       description: 校验 Proto 与生成产物同步

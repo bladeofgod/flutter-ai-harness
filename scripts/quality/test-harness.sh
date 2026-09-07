@@ -2755,10 +2755,10 @@ if ! run_check >/dev/null 2>&1; then
 fi
 
 projection_mutant_dir="$FIXTURE_PARENT/projection-mutant"
-projection_mutant="$projection_mutant_dir/harness_validator.dart"
+projection_mutant="$projection_mutant_dir/harness_validation/media_capture_projection.dart"
 projection_mutant_cli="$projection_mutant_dir/harness_check.dart"
 mkdir -p "$projection_mutant_dir"
-cp "$ROOT/app/lib/src/codex_adapters.dart" "$projection_mutant_dir/"
+bash "$ROOT/scripts/quality/prepare-harness-projection-mutant.sh" "$projection_mutant_dir"
 cp "$ROOT/app/lib/src/implementation_digest.dart" "$projection_mutant_dir/"
 cat > "$projection_mutant_cli" <<'DART'
 import 'dart:io';
@@ -2777,14 +2777,14 @@ void main(List<String> arguments) {
 DART
 
 prepare_projection_mutant() {
-  cp "$ROOT/app/lib/src/harness_validator.dart" "$projection_mutant"
+  cp "$ROOT/app/lib/src/harness_validation/media_capture_projection.dart" "$projection_mutant"
 }
 
 assert_projection_mutant_rejected() {
   local fixture_name="$1"
   local output
   local status
-  if cmp -s "$ROOT/app/lib/src/harness_validator.dart" "$projection_mutant"; then
+  if cmp -s "$ROOT/app/lib/src/harness_validation/media_capture_projection.dart" "$projection_mutant"; then
     echo "错误：V4 projection Fixture 未实际命中：${fixture_name}。" >&2
     exit 1
   fi

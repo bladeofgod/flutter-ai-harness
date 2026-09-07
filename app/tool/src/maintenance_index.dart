@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:yaml/yaml.dart';
+import 'package:flutter_ai_harness_workspace/harness_validator.dart';
+import 'package:flutter_ai_harness_workspace/src/maintenance_follow_ups.dart';
 
 const maintenanceIndexRelativePath = 'docs/maintenance-status.md';
 const maintenanceIndexGeneratedMarker =
@@ -15,6 +16,7 @@ final class MaintenanceIndexReport {
     required this.p0,
     required this.p1,
     required this.p2,
+    required this.pendingFindingIds,
     required this.summary,
     required this.owner,
   });
@@ -25,19 +27,31 @@ final class MaintenanceIndexReport {
   final int p0;
   final int p1;
   final int p2;
+  final List<String> pendingFindingIds;
   final String summary;
   final String? owner;
 
   bool get hasBlockers => p0 > 0 || p1 > 0;
 
-  bool get hasFollowUps => p2 > 0;
+  bool get hasFollowUps => pendingFindingIds.isNotEmpty;
 }
 
 /// Builds the deterministic maintenance index for [repositoryRoot].
 String generateMaintenanceIndex(Directory repositoryRoot) {
-  final root = Directory(repositoryRoot.resolveSymbolicLinksSync());
-  final reviewsDirectory = Directory.fromUri(root.uri.resolve('docs/reviews/'));
-  final reports = _loadReports(reviewsDirectory);
+  final root = repositoryRoot.absolute;
+  final resolutions = loadMaintenanceFollowUps(root);
+  final sourceReports = _loadReports(root);
+  final artifactErrors = validateMaintenanceResolutionArtifacts(
+    root,
+    resolutions.archivedResolutionTaskSlugs,
+  );
+  if (artifactErrors.isNotEmpty) {
+    throw FormatException(artifactErrors.join('\n'));
+  }
+  final reports = [
+    for (final report in sourceReports)
+      _applyResolutions(report, resolutions.resolvedFindingIdsFor(report.slug)),
+  ];
   final followUps =
       reports
           .where((report) => report.hasBlockers || report.hasFollowUps)
@@ -50,25 +64,27 @@ String generateMaintenanceIndex(Directory repositoryRoot) {
               : left.slug.compareTo(right.slug);
         });
 
-  final activeTasks = _countMarkdownFiles(
-    Directory.fromUri(root.uri.resolve('docs/tasks/')),
-  );
-  final archivedTasks = _countMarkdownFiles(
-    Directory.fromUri(root.uri.resolve('docs/tasks/done/')),
-  );
+  final activeTasks = listMaintenanceMarkdownFiles(root, 'docs/tasks').length;
+  final archivedTasks = listMaintenanceMarkdownFiles(
+    root,
+    'docs/tasks/done',
+  ).length;
   final executeReports = reports.length;
   final blockers = reports.fold<int>(
     0,
     (total, report) => total + report.p0 + report.p1,
   );
-  final pendingP2 = reports.fold<int>(0, (total, report) => total + report.p2);
+  final pendingP2 = reports.fold<int>(
+    0,
+    (total, report) => total + report.pendingFindingIds.length,
+  );
 
   final output = StringBuffer()
     ..writeln(maintenanceIndexGeneratedMarker)
     ..writeln('# 维护状态索引')
     ..writeln()
     ..writeln(
-      '> 本文件由 `make maintenance-index` 生成。它只读取 Review frontmatter，'
+      '> 本文件由 `make maintenance-index` 生成。它读取 Review 计数和任务显式关闭声明，'
       '不回写或升级归档历史。',
     )
     ..writeln()
@@ -89,16 +105,36 @@ String generateMaintenanceIndex(Directory repositoryRoot) {
     output.writeln('当前没有由 Review frontmatter 标记的阻断项或 P2 follow-up。');
   } else {
     output
-      ..writeln('| 优先级 | Review | Owner | 当前摘要 |')
-      ..writeln('| --- | --- | --- | --- |');
+      ..writeln('| 优先级 | Review | 问题 ID | Owner | 当前摘要 |')
+      ..writeln('| --- | --- | --- | --- | --- |');
     for (final report in followUps) {
       final priority = report.hasBlockers
           ? 'P0/P1（${report.p0 + report.p1}）'
-          : 'P2（${report.p2}）';
+          : 'P2（${report.pendingFindingIds.length}）';
       final owner = report.owner == null ? '-' : _escapeTable(report.owner!);
       output.writeln(
         '| $priority | [${report.slug}](reviews/${report.path}) | '
+        '${report.pendingFindingIds.join(', ')} | '
         '$owner | ${_escapeTable(report.summary)} |',
+      );
+    }
+  }
+
+  if (resolutions.claimedFindings.isNotEmpty) {
+    output
+      ..writeln()
+      ..writeln('## 解决任务跟踪')
+      ..writeln()
+      ..writeln('| 问题引用 | 解决任务 | 状态 |')
+      ..writeln('| --- | --- | --- |');
+    for (final entry in resolutions.claimedFindings.entries) {
+      final closed = resolutions.archivedResolutionTaskSlugs.contains(
+        entry.value,
+      );
+      final taskPath = 'tasks/${closed ? 'done/' : ''}${entry.value}.md';
+      output.writeln(
+        '| ${entry.key} | [${entry.value}]($taskPath) | '
+        '${closed ? '已关闭' : '处理中，仍计入待跟进'} |',
       );
     }
   }
@@ -109,7 +145,12 @@ String generateMaintenanceIndex(Directory repositoryRoot) {
     ..writeln()
     ..writeln(
       '- 只有 `docs/reviews/execute-*.md` 的 frontmatter `p0`、`p1`、`p2` '
-      '参与计数。',
+      '提供原始计数；问题 ID 固定为该报告原始 P2 顺序的 `p2-1` 至 `p2-N`。',
+    )
+    ..writeln(
+      '- 后续任务通过 `resolvesReviewFindings: [source-task#p2-1]` 声明解决关系。'
+      '仅已归档且通过 routed Review、有效 Gate Evidence 和所需 Security Review 的任务关闭待办；'
+      '活动任务只跟踪，不扣数。',
     )
     ..writeln('- 正文中的历史修复记录不会被重新解释；需要新增工作时创建新的活动任务和独立证据。')
     ..writeln('- 生成器不记录设备 ID、主机路径、VM Service URI、账号或真实媒体。');
@@ -128,7 +169,14 @@ int runMaintenanceIndex(
     final target = File.fromUri(root.uri.resolve(maintenanceIndexRelativePath));
     final generated = generateMaintenanceIndex(root);
     if (options.check) {
-      if (!target.existsSync() || target.readAsStringSync() != generated) {
+      if (!target.existsSync()) {
+        standardError.writeln(
+          '[maintenance-index] 索引已过期，请运行 make maintenance-index。',
+        );
+        return 1;
+      }
+      maintenanceRepositoryFile(root, maintenanceIndexRelativePath);
+      if (target.readAsStringSync() != generated) {
         standardError.writeln(
           '[maintenance-index] 索引已过期，请运行 make maintenance-index。',
         );
@@ -136,6 +184,10 @@ int runMaintenanceIndex(
       }
       standardOut.writeln('[maintenance-index] 索引检查通过。');
       return 0;
+    }
+    if (FileSystemEntity.typeSync(target.path, followLinks: false) !=
+        FileSystemEntityType.notFound) {
+      maintenanceRepositoryFile(root, maintenanceIndexRelativePath);
     }
     target.parent.createSync(recursive: true);
     final temporary = File(
@@ -160,21 +212,16 @@ int runMaintenanceIndex(
   }
 }
 
-List<MaintenanceIndexReport> _loadReports(Directory reviewsDirectory) {
-  if (!reviewsDirectory.existsSync()) {
-    return const [];
-  }
+List<MaintenanceIndexReport> _loadReports(Directory root) {
   final reports = <MaintenanceIndexReport>[];
-  final files =
-      reviewsDirectory.listSync(followLinks: false).whereType<File>().where((
-        file,
-      ) {
-        final name = _basename(file.path);
-        return name.startsWith('execute-') && name.endsWith('.md');
-      }).toList()..sort((left, right) => left.path.compareTo(right.path));
+  final files = listMaintenanceMarkdownFiles(
+    root,
+    'docs/reviews',
+    prefix: 'execute-',
+  );
   final seenSlugs = <String>{};
   for (final file in files) {
-    final metadata = _readFrontmatter(file);
+    final metadata = readMaintenanceFrontmatter(file);
     if (metadata == null) {
       continue;
     }
@@ -185,16 +232,20 @@ List<MaintenanceIndexReport> _loadReports(Directory reviewsDirectory) {
     if (!seenSlugs.add(slug)) {
       throw FormatException('Review task slug 重复：$slug');
     }
+    final p0 = _reviewCount(metadata, 'p0', file);
+    final p1 = _reviewCount(metadata, 'p1', file);
+    final p2 = _reviewCount(metadata, 'p2', file);
     final content = file.readAsStringSync();
     reports.add(
       MaintenanceIndexReport(
         slug: slug,
         path: _basename(file.path),
         status: _stringValue(metadata['status']) ?? 'unknown',
-        p0: _intValue(metadata['p0']),
-        p1: _intValue(metadata['p1']),
-        p2: _intValue(metadata['p2']),
-        summary: _extractSummary(content, _intValue(metadata['p2'])),
+        p0: p0,
+        p1: p1,
+        p2: p2,
+        pendingFindingIds: List.generate(p2, (index) => 'p2-${index + 1}'),
+        summary: _extractSummary(content, p2),
         owner: _extractOwner(content),
       ),
     );
@@ -202,21 +253,27 @@ List<MaintenanceIndexReport> _loadReports(Directory reviewsDirectory) {
   return reports;
 }
 
-Map<Object?, Object?>? _readFrontmatter(File file) {
-  final lines = file.readAsLinesSync();
-  if (lines.isEmpty || lines.first.trim() != '---') {
-    return null;
+MaintenanceIndexReport _applyResolutions(
+  MaintenanceIndexReport report,
+  Set<String> resolved,
+) {
+  if (resolved.isEmpty) {
+    return report;
   }
-  final end = lines.indexWhere((line) => line.trim() == '---', 1);
-  if (end < 0) {
-    return null;
-  }
-  try {
-    final value = loadYaml(lines.sublist(1, end).join('\n'));
-    return value is YamlMap ? value : null;
-  } on YamlException {
-    return null;
-  }
+  final pending = report.pendingFindingIds
+      .where((id) => !resolved.contains(id))
+      .toList(growable: false);
+  return MaintenanceIndexReport(
+    slug: report.slug,
+    path: report.path,
+    status: report.status,
+    p0: report.p0,
+    p1: report.p1,
+    p2: report.p2,
+    pendingFindingIds: pending,
+    summary: '未解决：${pending.join(', ')}；按原 Review 的 P2 顺序查看对应问题。',
+    owner: report.owner,
+  );
 }
 
 String _extractSummary(String content, int followUpCount) {
@@ -304,27 +361,22 @@ String _compactSummary(String value) {
 
 String _escapeTable(String value) => value.replaceAll('|', r'\|');
 
-int _countMarkdownFiles(Directory directory) {
-  if (!directory.existsSync()) {
-    return 0;
-  }
-  return directory
-      .listSync(followLinks: false)
-      .whereType<File>()
-      .where((file) => _basename(file.path).endsWith('.md'))
-      .length;
-}
-
 String? _stringValue(Object? value) => value is String ? value : null;
 
-int _intValue(Object? value) {
-  if (value is int) {
-    return value;
+int _reviewCount(Map<Object?, Object?> metadata, String field, File file) {
+  if (!metadata.containsKey(field)) {
+    return 0;
   }
-  if (value is String) {
-    return int.tryParse(value) ?? 0;
+  final value = metadata[field];
+  final count = value is int
+      ? value
+      : value is String
+      ? int.tryParse(value)
+      : null;
+  if (count == null || count < 0) {
+    throw FormatException('${_basename(file.path)} 的 $field 必须是非负整数');
   }
-  return 0;
+  return count;
 }
 
 String _singleTerminalNewline(String value) {

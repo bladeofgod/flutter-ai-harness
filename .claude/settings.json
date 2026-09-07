@@ -18,6 +18,8 @@
       "Edit(docs/reviews/**)",
       "Edit(docs/tasks/done/**)",
       "Edit(app/lib/src/harness_validator.dart)",
+      "Edit(app/lib/src/harness_validation/**)",
+      "Edit(app/lib/src/maintenance_follow_ups.dart)",
       "Edit(app/tool/**)",
       "Edit(.claude/settings.json)",
       "Edit(.mcp.json)",

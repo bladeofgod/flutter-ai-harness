@@ -1,4 +1,7 @@
 library;
 
 export 'src/harness_validator.dart'
-    show HarnessValidationResult, validateHarness;
+    show
+        HarnessValidationResult,
+        validateHarness,
+        validateMaintenanceResolutionArtifacts;

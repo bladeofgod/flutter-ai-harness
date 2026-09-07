@@ -97,7 +97,7 @@ media-capture-android:
 media-capture-ios:
 	bash scripts/quality/media-capture-ios.sh
 
-check: prerequisites format analyze media-capture-wire-check harness-check maintenance-index-check maintenance-index-test spec-check lint lint-test harness-test spec-test integration-runner-test hook-test evidence-lint evidence-test prerequisites-test proto-check test
+check: prerequisites format analyze media-capture-wire-check harness-check maintenance-index-check spec-check lint lint-test harness-test spec-test integration-runner-test hook-test evidence-lint evidence-test prerequisites-test proto-check test
 
 proto:
 	bash scripts/proto/generate.sh

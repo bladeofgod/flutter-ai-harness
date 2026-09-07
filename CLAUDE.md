@@ -175,6 +175,11 @@ Figma 规划和实现必须通过本地 MCP 读取当前节点，不依赖截图
 - 任务卡是生产者无关的仓库产物，可以由用户、Agent、Command 或外部工具创建；不要求经过特定角色或工作流。
 - `docs/tasks/*.md` 保存未完成任务卡。文件 basename 应清晰概括任务内容，并在活动与归档任务中保持唯一；为保证跨平台和工具兼容，使用 lowercase kebab-case，不要求编号、固定前缀或生产者标识。
 - `docs/tasks/done/` 保存已完成任务卡；`docs/tasks/` 下只允许该子目录，不创建批次或输入快照目录。
+- 后续任务关闭历史 P2 时，可声明 `resolvesReviewFindings: ["<source-task>#p2-1"]`。来源必须是已归档任务的
+  Execute Review，`p2: N` 固定定义 `p2-1` 至 `p2-N`，编号按该不可变报告中的 P2 顺序解释；不解析正文推断
+  已解决状态，也不回写旧报告。每个问题只能被一个任务声明，活动解决任务不减少待办数。只有解决任务归档、
+  当前格式的 Review 及要求的 Security Review 通过、合法 `bounded-v1` Gate Evidence 的每个 latest 均成功后
+  才关闭；非法、重复、自引用、不存在和越界引用均失败。部分关闭时索引显示剩余问题 ID，不复用已关闭项摘要。
 - 无论由谁创建，活动任务卡都必须包含非空一级标题，以及 `executor`、`platforms`、
   `workKinds`、`blockedBy` frontmatter。`platforms` 只允许无重复的 `flutter`、`android`、`ios`；
   只有纯 `documentation`、`planning` 或 `harness` 工作可以使用 `[]`。`workKinds` 必须是非空
@@ -236,6 +241,11 @@ Harness Fixture 分为聚焦验证和完整回归。实现或修复轮通过 `ma
 只有影响面无法可靠收窄时才在修复轮提前升级全量；最终准备归档的候选、CI、`make check` 和发版检查始终
 运行无过滤的 `make harness-test`。
 
+`make harness-test` 自动发现 `app/test/` 下全部根目录工具测试，同时执行完整参数化 Harness Catalog。
+实现摘要、Wire 生成器、维护索引和依赖检查器测试同属该入口；不维护容易遗漏的测试文件白名单。
+`make lint-test` 负责 Shell 边界 Fixture，`make maintenance-index-test` 保留为聚焦入口；完整 `make check`
+不重复执行已经包含在根目录测试集中的单独测试。
+
 653 条参数化 catalog 是既有 Legacy Shell 场景的兼容快照。新增 Harness 规则默认在所属领域 Dart 测试中从
 明确合法 Fixture base 创建结构化 mutation；只有确实改变既有 Legacy 场景或执行完整性迁移时，才重新运行
 `scripts/quality/test-harness.sh` 并同步 inventory/catalog，不得仅为增加一条新回归测试而重采集全部快照，
@@ -294,3 +304,4 @@ Dart 改动：
 - **API 与数据契约**：[`docs/api-contracts.md`](./docs/api-contracts.md)（当前本地数据策略、业务 API 边界和未来远程协议启用条件）。
 - **设计稿输入**：[`docs/figma-links.md`](./docs/figma-links.md)（Demo 使用的 Figma 来源、授权和读取规则）。
 - **维护状态索引**：[`docs/maintenance-status.md`](./docs/maintenance-status.md)（由归档 Review frontmatter 生成的当前 follow-up 视图）。
+- **Harness 校验维护**：[`docs/harness-validation.md`](./docs/harness-validation.md)（规则分组、诊断兼容和 P2 关闭关系）。

@@ -197,4 +197,4 @@ fi
 
 echo "[lint-test] 仓库边界 Fixture 通过。"
 
-bash "$ROOT/scripts/dart-tool.sh" test test/package_dependency_checker_test.dart
+# Root Dart tests run once through make harness-test, including dependency tests.
